@@ -13,6 +13,7 @@ namespace Projeto1_IF.Models;
 public partial class TbCidade
 {
     [Key]
+    [Display(Name = "Cidade")]
     public int IdCidade { get; set; }
 
     public int? IdEstado { get; set; }
