@@ -1,185 +1,46 @@
 @model IEnumerable<Projeto1_IF.Models.TbPaciente>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Pacientes";
 }
 
-<h1>Index</h1>
+<h2>Lista de Pacientes</h2>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
+@if (TempData["MensagemSucesso"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["MensagemSucesso"]
+    </div>
+}
+
+<table class="table table-striped">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Nome)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Rg)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Cpf)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.DataNascimento)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.NomeResponsavel)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Sexo)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Etnia)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Endereco)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Bairro)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IdCidade)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TelResidencial)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TelComercial)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TelCelular)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Profissao)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.FlgAtleta)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.FlgGestante)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IdCidadeNavigation)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbAntropometria)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbEscalaBristolPacienteConsulta)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbExameXPacientes)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbHistoriaPatologicas)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbHistoricoAlimentarNutricionals)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbHistoricoDoencaAtuals)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbHistoricoSocialAlimentars)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbHoraPacienteProfissionals)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbMedicoPacientes)
-            </th>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>Data de Nascimento</th>
+            <th>Sexo</th>
+            <th>Profissão</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.Nome)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Rg)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Cpf)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.DataNascimento)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.NomeResponsavel)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Sexo)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Etnia)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Endereco)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Bairro)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IdCidade)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TelResidencial)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TelComercial)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TelCelular)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Profissao)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.FlgAtleta)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.FlgGestante)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IdCidadeNavigation)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbAntropometria)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbEscalaBristolPacienteConsulta)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbExameXPacientes)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbHistoriaPatologicas)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbHistoricoAlimentarNutricionals)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbHistoricoDoencaAtuals)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbHistoricoSocialAlimentars)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbHoraPacienteProfissionals)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbMedicoPacientes)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.IdPaciente">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.IdPaciente">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.IdPaciente">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var paciente in Model)
+        {
+            <tr>
+                <td>@paciente.Nome</td>
+                <td>@paciente.Cpf</td>
+                <td>@paciente.DataNascimento.ToString("dd/MM/yyyy")</td>
+                <td>@paciente.Sexo</td>
+                <td>@paciente.Profissao</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@paciente.IdPaciente">Detalhes</a> |
+                    <a asp-action="Edit" asp-route-id="@paciente.IdPaciente">Editar</a> |
+                    <a asp-action="Delete" asp-route-id="@paciente.IdPaciente">Excluir</a>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>
+
+<a asp-action="Create" class="btn btn-primary">Novo Paciente</a>

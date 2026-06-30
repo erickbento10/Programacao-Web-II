@@ -1,0 +1,22 @@
+﻿@model Projeto1_IF.Models.TbProfissional
+
+<h2>Excluir Profissional</h2>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        @Html.ValidationSummary()
+    </div>
+}
+
+<div>
+    <h4>@Model.Nome</h4>
+    <p>CPF: @Model.Cpf</p>
+    <p>Especialidade: @Model.Especialidade</p>
+</div>
+
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" asp-for="IdProfissional" />
+    <button type="submit" class="btn btn-danger">Confirmar Exclusão</button> |
+    <a asp-action="Index">Voltar</a>
+</form>

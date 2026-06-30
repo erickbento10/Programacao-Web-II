@@ -1,0 +1,54 @@
+﻿@model X.PagedList.IPagedList<Projeto1_IF.Models.TbProfissional>
+@using X.PagedList.Mvc.Core;
+
+<h2>
+    @if (User.IsInRole("GerenteMedico"))
+    {
+        <text>Lista de Médicos</text>
+    }
+    else if (User.IsInRole("GerenteNutricionista"))
+    {
+
+        <text>Lista de Nutricionistas</text>
+    }
+    else
+    {
+
+        <text>Lista de Todos os Profissionais</text>
+    }
+</h2>
+
+<form asp-action="Index" method="get">
+    <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" placeholder="Buscar por nome ou CPF" class="form-control" />
+    <button type="submit" class="btn btn-primary mt-2">Buscar</button>
+</form>
+
+<table class="table mt-3">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>Especialidade</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Nome</td>
+                <td>@item.Cpf</td>
+                <td>@item.Especialidade</td>
+                <td>
+                    <a asp-action="Details" asp-route-idprofissional="@item.IdProfissional">Detalhes</a> |
+                    <a asp-action="Edit" asp-route-idprofissional="@item.IdProfissional">Editar</a> |
+                    <a asp-action="Delete" asp-route-idprofissional="@item.IdProfissional">Excluir</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="mt-3">
+    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, searchString = ViewData["CurrentFilter"] }))
+</div>

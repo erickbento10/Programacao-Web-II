@@ -1,25 +1,66 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Projeto1_IF.Data;
-using Projeto1_IF.Models; // <- IMPORTANTE
+using Projeto1_IF.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
-builder.Services.AddDbContext<db_IFContext>(options =>
-    options.UseSqlServer(connectionString));
-builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+//
+// ==========================
+// CONNECTION STRINGS
+// ==========================
+//
 
-builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = false)
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+var identityConnection = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("DefaultConnection não encontrada");
+
+var appConnection = builder.Configuration.GetConnectionString("db_IFContext")
+    ?? throw new InvalidOperationException("db_IFContext não encontrada");
+
+//
+// ==========================
+// DB CONTEXTS
+// ==========================
+//
+
+// Identity (login, roles)
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(identityConnection));
+
+// Sistema principal (tabelas do professor)
+builder.Services.AddDbContext<db_IFContext>(options =>
+    options.UseSqlServer(appConnection));
+
+//
+// ==========================
+// IDENTITY
+// ==========================
+//
+
+builder.Services.AddDefaultIdentity<IdentityUser>(options =>
+{
+    options.SignIn.RequireConfirmedAccount = false;
+})
+.AddRoles<IdentityRole>() // 🔥 importante para Roles funcionar
+.AddEntityFrameworkStores<ApplicationDbContext>();
+
+//
+// ==========================
+// MVC
+// ==========================
+//
+
 builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+//
+// ==========================
+// PIPELINE HTTP
+// ==========================
+//
+
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -27,23 +68,29 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
+
 app.UseRouting();
 
+app.UseAuthentication(); // 🔥 TEM QUE VIR ANTES DO Authorization
 app.UseAuthorization();
 
-app.MapStaticAssets();
+//
+// ==========================
+// ROUTES
+// ==========================
+//
 
+// Rota padrão para controllers
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
-app.MapRazorPages()
-   .WithStaticAssets();
+// Razor Pages (Identity usa isso)
+app.MapRazorPages();
 
 app.Run();

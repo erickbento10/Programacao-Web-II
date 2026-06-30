@@ -1,10 +1,14 @@
 // Erick Bento Dias Ferreira
 
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Projeto1_IF.Models;
+using System.Linq;
+using System.Threading.Tasks;
 
+// [Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
 public class TbPacientesController : Controller
 {
     private readonly db_IFContext _context;
@@ -14,140 +18,136 @@ public class TbPacientesController : Controller
         _context = context;
     }
 
-    // GET: TBPACIENTES
-    public async Task<IActionResult> Index()    
+    // GET: Pacientes
+    public async Task<IActionResult> Index()
     {
-        return View(await _context.TbPacientes.Include(t=> t.IdCidadeNavigation).ToListAsync());
+        var pacientes = await _context.TbPacientes.ToListAsync();
+        return View(pacientes);
     }
 
-    // GET: TBPACIENTES/Details/5
-    public async Task<IActionResult> Details(int? idpaciente)
+    // GET: Pacientes/Details/5
+    public async Task<IActionResult> Details(int? id)
     {
-        if (idpaciente == null)
-        {
-            return NotFound();
-        }
+        if (id == null) return NotFound();
 
-        var tbpaciente = await _context.TbPacientes
-            .Include(t=> t.IdCidadeNavigation)
-            .FirstOrDefaultAsync(m => m.IdPaciente == idpaciente);
-        if (tbpaciente == null)
-        {
-            return NotFound();
-        }
+        var paciente = await _context.TbPacientes
+            .FirstOrDefaultAsync(m => m.IdPaciente == id);
 
-        return View(tbpaciente);
+        if (paciente == null) return NotFound();
+
+        return View(paciente);
     }
 
-    // GET: TBPACIENTES/Create
+    // GET: Pacientes/Create
     public IActionResult Create()
     {
         return View();
     }
 
-    // POST: TBPACIENTES/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // POST: Pacientes/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdPaciente,Nome,Rg,Cpf,DataNascimento,NomeResponsavel,Sexo,Etnia,Endereco,Bairro,IdCidade,TelResidencial,TelComercial,TelCelular,Profissao,FlgAtleta,FlgGestante,IdCidadeNavigation,TbAntropometria,TbEscalaBristolPacienteConsulta,TbExameXPacientes,TbHistoriaPatologicas,TbHistoricoAlimentarNutricionals,TbHistoricoDoencaAtuals,TbHistoricoSocialAlimentars,TbHoraPacienteProfissionals,TbMedicoPacientes")] TbPaciente tbpaciente)
+    public async Task<IActionResult> Create([Bind("IdPaciente,Nome,Rg,Cpf,DataNascimento,Sexo,Endereco,Bairro,IdCidade,TelResidencial,TelComercial,TelCelular,Profissao,FlgAtleta,FlgGestante")] TbPaciente paciente)
     {
         if (ModelState.IsValid)
         {
-            _context.Add(tbpaciente);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                _context.Add(paciente);
+                await _context.SaveChangesAsync();
+                TempData["MensagemSucesso"] = "Paciente cadastrado com sucesso!";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException ex)
+            {
+                if (ex.InnerException is SqlException sqlEx &&
+                    (sqlEx.Number == 2601 || sqlEx.Number == 2627))
+                {
+                    ModelState.AddModelError("Cpf", "Este CPF já está cadastrado.");
+                }
+                else
+                {
+                    ModelState.AddModelError("", "Erro ao salvar o paciente.");
+                }
+            }
         }
-        return View(tbpaciente);
+        return View(paciente);
     }
 
-    // GET: TBPACIENTES/Edit/5
-    public async Task<IActionResult> Edit(int? idpaciente)
+    // GET: Pacientes/Edit/5
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idpaciente == null)
-        {
-            return NotFound();
-        }
+        if (id == null) return NotFound();
 
-        var tbpaciente = await _context.TbPacientes.FindAsync(idpaciente);
-        if (tbpaciente == null)
-        {
-            return NotFound();
-        }
-        return View(tbpaciente);
+        var paciente = await _context.TbPacientes.FindAsync(id);
+        if (paciente == null) return NotFound();
+
+        return View(paciente);
     }
 
-    // POST: TBPACIENTES/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // POST: Pacientes/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idpaciente, [Bind("IdPaciente,Nome,Rg,Cpf,DataNascimento,NomeResponsavel,Sexo,Etnia,Endereco,Bairro,IdCidade,TelResidencial,TelComercial,TelCelular,Profissao,FlgAtleta,FlgGestante,IdCidadeNavigation,TbAntropometria,TbEscalaBristolPacienteConsulta,TbExameXPacientes,TbHistoriaPatologicas,TbHistoricoAlimentarNutricionals,TbHistoricoDoencaAtuals,TbHistoricoSocialAlimentars,TbHoraPacienteProfissionals,TbMedicoPacientes")] TbPaciente tbpaciente)
+    public async Task<IActionResult> Edit(int id, TbPaciente paciente)
     {
-        if (idpaciente != tbpaciente.IdPaciente)
-        {
-            return NotFound();
-        }
+        if (id != paciente.IdPaciente) return NotFound();
 
         if (ModelState.IsValid)
         {
             try
             {
-                _context.Update(tbpaciente);
+                _context.Update(paciente);
                 await _context.SaveChangesAsync();
+                TempData["MensagemSucesso"] = "Paciente atualizado com sucesso!";
+                return RedirectToAction(nameof(Index));
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!TbPacienteExists(tbpaciente.IdPaciente))
-                {
+                if (!_context.TbPacientes.Any(e => e.IdPaciente == paciente.IdPaciente))
                     return NotFound();
+                throw;
+            }
+            catch (DbUpdateException ex)
+            {
+                if (ex.InnerException is SqlException sqlEx &&
+                    (sqlEx.Number == 2601 || sqlEx.Number == 2627))
+                {
+                    ModelState.AddModelError("Cpf", "Este CPF já está cadastrado.");
                 }
                 else
                 {
-                    throw;
+                    ModelState.AddModelError("", "Erro ao atualizar o paciente.");
                 }
             }
-            return RedirectToAction(nameof(Index));
         }
-        return View(tbpaciente);
+        return View(paciente);
     }
 
-    // GET: TBPACIENTES/Delete/5
-    public async Task<IActionResult> Delete(int? idpaciente)
+    // GET: Pacientes/Delete/5
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idpaciente == null)
-        {
-            return NotFound();
-        }
+        if (id == null) return NotFound();
 
-        var tbpaciente = await _context.TbPacientes
-            .Include(t=> t.IdCidadeNavigation)
-            .FirstOrDefaultAsync(m => m.IdPaciente == idpaciente);
-        if (tbpaciente == null)
-        {
-            return NotFound();
-        }
+        var paciente = await _context.TbPacientes
+            .FirstOrDefaultAsync(m => m.IdPaciente == id);
 
-        return View(tbpaciente);
+        if (paciente == null) return NotFound();
+
+        return View(paciente);
     }
 
-    // POST: TBPACIENTES/Delete/5
+    // POST: Pacientes/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idpaciente)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var tbpaciente = await _context.TbPacientes.FindAsync(idpaciente);
-        if (tbpaciente != null)
+        var paciente = await _context.TbPacientes.FindAsync(id);
+        if (paciente != null)
         {
-            _context.TbPacientes.Remove(tbpaciente);
+            _context.TbPacientes.Remove(paciente);
+            await _context.SaveChangesAsync();
+            TempData["MensagemSucesso"] = "Paciente excluído com sucesso!";
         }
-
-        await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
-    }
-
-    private bool TbPacienteExists(int? idpaciente)
-    {
-        return _context.TbPacientes.Any(e => e.IdPaciente == idpaciente);
     }
 }

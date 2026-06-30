@@ -1,0 +1,74 @@
+@model IEnumerable<Projeto1_IF.Models.TbProfissional>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Profissionais</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Novo Profissional</a>
+    <a asp-action="Medicos" class="btn btn-success">Ver Médicos</a>
+    <a asp-action="Nutricionistas" class="btn btn-info">Ver Nutricionistas</a>
+</p>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Tipo Profissional</th>
+            <th>Contrato</th>
+            <th>Tipo Acesso</th>
+            <th>Cidade ID</th>
+            <th>Usuário</th>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>CRM/CRN</th>
+            <th>Especialidade</th>
+            <th>Logradouro</th>
+            <th>Número</th>
+            <th>Bairro</th>
+            <th>CEP</th>
+            <th>Cidade</th>
+            <th>Estado</th>
+            <th>DDD1</th>
+            <th>DDD2</th>
+            <th>Telefone 1</th>
+            <th>Telefone 2</th>
+            <th>Salário</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@(item.IdTipoProfissional == 1 ? "Médico" : item.IdTipoProfissional == 2 ? "Nutricionista" : "Não definido")</td>
+                <td>@item.IdContrato</td>
+                <td>@item.IdTipoAcesso</td>
+                <td>@item.IdCidade</td>
+                <td>@item.IdUser</td>
+                <td>@item.Nome</td>
+                <td>@item.Cpf</td>
+                <td>@item.CrmCrn</td>
+                <td>@item.Especialidade</td>
+                <td>@item.Logradouro</td>
+                <td>@item.Numero</td>
+                <td>@item.Bairro</td>
+                <td>@item.Cep</td>
+                <td>@item.Cidade</td>
+                <td>@item.Estado</td>
+                <td>@item.Ddd1</td>
+                <td>@item.Ddd2</td>
+                <td>@item.Telefone1</td>
+                <td>@item.Telefone2</td>
+                <td>@item.Salario</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.IdProfissional" class="btn btn-sm btn-warning">Editar</a>
+                    <a asp-action="Details" asp-route-id="@item.IdProfissional" class="btn btn-sm btn-info">Detalhes</a>
+                    <a asp-action="Delete" asp-route-id="@item.IdProfissional" class="btn btn-sm btn-danger">Excluir</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

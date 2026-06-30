@@ -1,0 +1,12 @@
+﻿@model Projeto1_IF.Models.TbProfissional
+
+<h2>Detalhes do Profissional</h2>
+
+<div>
+    <p><strong>Nome:</strong> @Model.Nome</p>
+    <p><strong>CPF:</strong> @Model.Cpf</p>
+    <p><strong>Especialidade:</strong> @Model.Especialidade</p>
+</div>
+
+<a asp-action="Edit" asp-route-idprofissional="@Model.IdProfissional">Editar</a> |
+<a asp-action="Index">Voltar</a>
