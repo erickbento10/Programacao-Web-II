@@ -9,7 +9,7 @@
 
 <div class="row">
     <div class="col-md-6">
-        <form asp-action="Create">
+        <form asp-action="Create" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             <!-- Tipo de Profissional -->
@@ -52,6 +52,12 @@
             <div class="form-group">
                 <label asp-for="Salario"></label>
                 <input asp-for="Salario" class="form-control" />
+            </div>
+
+            <!-- Senha (para Identity) -->
+            <div class="form-group">
+                <label for="password">Senha</label>
+                <input type="password" name="password" class="form-control" />
             </div>
 
             <br />

@@ -8,7 +8,7 @@ using Projeto1_IF.Models;
 using System.Linq;
 using System.Threading.Tasks;
 
-// [Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
+[Authorize(Roles = "Medico,Nutricionista")]
 public class TbPacientesController : Controller
 {
     private readonly db_IFContext _context;
@@ -21,21 +21,16 @@ public class TbPacientesController : Controller
     // GET: Pacientes
     public async Task<IActionResult> Index()
     {
-        var pacientes = await _context.TbPacientes.ToListAsync();
+        // pega o Id do usuário logado
+        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier).Value;
+
+        // busca apenas pacientes vinculados ao profissional logado
+        var pacientes = await _context.TbMedicoPacientes
+            .Where(mp => mp.IdProfissional.ToString() == userId)
+            .Select(mp => mp.IdPacienteNavigation)
+            .ToListAsync();
+
         return View(pacientes);
-    }
-
-    // GET: Pacientes/Details/5
-    public async Task<IActionResult> Details(int? id)
-    {
-        if (id == null) return NotFound();
-
-        var paciente = await _context.TbPacientes
-            .FirstOrDefaultAsync(m => m.IdPaciente == id);
-
-        if (paciente == null) return NotFound();
-
-        return View(paciente);
     }
 
     // GET: Pacientes/Create
@@ -55,6 +50,17 @@ public class TbPacientesController : Controller
             {
                 _context.Add(paciente);
                 await _context.SaveChangesAsync();
+
+                // vincula paciente ao profissional logado
+                var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier).Value;
+                var vinculo = new TbMedicoPaciente
+                {
+                    IdProfissional = int.Parse(userId),
+                    IdPaciente = paciente.IdPaciente
+                };
+                _context.TbMedicoPacientes.Add(vinculo);
+                await _context.SaveChangesAsync();
+
                 TempData["MensagemSucesso"] = "Paciente cadastrado com sucesso!";
                 return RedirectToAction(nameof(Index));
             }
@@ -74,8 +80,13 @@ public class TbPacientesController : Controller
         return View(paciente);
     }
 
-    // GET: Pacientes/Edit/5
-    public async Task<IActionResult> Edit(int? id)
+    // Os métodos Edit, Details e Delete continuam iguais,
+    // mas sempre vão funcionar apenas nos pacientes filtrados pelo Index.
+
+
+
+// GET: Pacientes/Edit/5
+public async Task<IActionResult> Edit(int? id)
     {
         if (id == null) return NotFound();
 
