@@ -1,19 +1,18 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Projeto1_IF.Data;
-using Projeto1_IF.Models; // necessário para reconhecer db_IFContext
+using Projeto1_IF.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Contexto para Identity
+// Identity DB
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Contexto para tabelas de negócio (Pacientes, Profissionais etc.)
+// App DB
 builder.Services.AddDbContext<db_IFContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("db_IFContext")));
 
-// Configuração do Identity
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 {
     options.SignIn.RequireConfirmedAccount = false;
@@ -30,17 +29,10 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Seed de usuários e roles
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     await SeedUsersAsync(services);
-}
-
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
 }
 
 app.UseHttpsRedirection();
@@ -54,54 +46,79 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
 app.MapRazorPages();
 
 app.Run();
 
-
-// Método para criar usuários automaticamente
+// =======================
+// SEED CORRIGIDO
+// =======================
 static async Task SeedUsersAsync(IServiceProvider serviceProvider)
 {
     var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
     var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-    // garante que as roles existem
-    if (!await roleManager.RoleExistsAsync("Medico"))
-        await roleManager.CreateAsync(new IdentityRole("Medico"));
-    if (!await roleManager.RoleExistsAsync("Nutricionista"))
-        await roleManager.CreateAsync(new IdentityRole("Nutricionista"));
-
-    // cria médicos
-    var medico1 = new IdentityUser { UserName = "medico1@if.com", Email = "medico1@if.com", EmailConfirmed = true };
-    if (await userManager.FindByEmailAsync(medico1.Email) == null)
+    string[] roles =
     {
-        await userManager.CreateAsync(medico1, "Senha123!");
-        await userManager.AddToRoleAsync(medico1, "Medico");
-        Console.WriteLine("Usuário medico1@if.com criado.");
+        "Medico",
+        "Nutricionista",
+        "GerenteMedico",
+        "GerenteNutricionista",
+        "GerenteGeral"
+    };
+
+    foreach (var role in roles)
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+            await roleManager.CreateAsync(new IdentityRole(role));
     }
 
-    var medico2 = new IdentityUser { UserName = "medico2@if.com", Email = "medico2@if.com", EmailConfirmed = true };
-    if (await userManager.FindByEmailAsync(medico2.Email) == null)
-    {
-        await userManager.CreateAsync(medico2, "Senha123!");
-        await userManager.AddToRoleAsync(medico2, "Medico");
-        Console.WriteLine("Usuário medico2@if.com criado.");
-    }
+    await CriarUsuario(userManager, "medico1@if.com", "Senha123!", "Medico");
+    await CriarUsuario(userManager, "medico2@if.com", "Senha123!", "Medico");
 
-    // cria nutricionistas
-    var nutri1 = new IdentityUser { UserName = "nutricionista1@if.com", Email = "nutricionista1@if.com", EmailConfirmed = true };
-    if (await userManager.FindByEmailAsync(nutri1.Email) == null)
-    {
-        await userManager.CreateAsync(nutri1, "Senha123!");
-        await userManager.AddToRoleAsync(nutri1, "Nutricionista");
-        Console.WriteLine("Usuário nutricionista1@if.com criado.");
-    }
+    await CriarUsuario(userManager, "nutricionista1@if.com", "Senha123!", "Nutricionista");
+    await CriarUsuario(userManager, "nutricionista2@if.com", "Senha123!", "Nutricionista");
 
-    var nutri2 = new IdentityUser { UserName = "nutricionista2@if.com", Email = "nutricionista2@if.com", EmailConfirmed = true };
-    if (await userManager.FindByEmailAsync(nutri2.Email) == null)
+    // 🔥 CORRIGIDO (NOMES IGUAIS AO USO)
+    await CriarUsuario(userManager, "gerentemedico@if.com", "Senha123!", "GerenteMedico");
+    await CriarUsuario(userManager, "gerentenutricionista@if.com", "Senha123!", "GerenteNutricionista");
+    await CriarUsuario(userManager, "gerentegeral@if.com", "Senha123!", "GerenteGeral");
+}
+
+// =======================
+// CRIAR USUÁRIO (FORÇA ROLE CORRETA)
+// =======================
+static async Task CriarUsuario(
+    UserManager<IdentityUser> userManager,
+    string email,
+    string senha,
+    string role)
+{
+    var usuario = await userManager.FindByEmailAsync(email);
+
+    if (usuario == null)
     {
-        await userManager.CreateAsync(nutri2, "Senha123!");
-        await userManager.AddToRoleAsync(nutri2, "Nutricionista");
-        Console.WriteLine("Usuário nutricionista2@if.com criado.");
+        usuario = new IdentityUser
+        {
+            UserName = email,
+            Email = email,
+            EmailConfirmed = true
+        };
+
+        var resultado = await userManager.CreateAsync(usuario, senha);
+
+        if (resultado.Succeeded)
+        {
+            await userManager.AddToRoleAsync(usuario, role);
+        }
+    }
+    else
+    {
+        // 🔥 GARANTE ROLE MESMO SE USUÁRIO JÁ EXISTIR
+        if (!await userManager.IsInRoleAsync(usuario, role))
+        {
+            await userManager.AddToRoleAsync(usuario, role);
+        }
     }
 }

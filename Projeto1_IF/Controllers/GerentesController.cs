@@ -1,12 +1,11 @@
-// Erick Bento Dias Ferreira
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Projeto1_IF.Models;
 using X.PagedList;
 using X.PagedList.Extensions;
-//[Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
+
+[Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
 public class GerentesController : Controller
 {
     private readonly db_IFContext _context;
@@ -16,19 +15,28 @@ public class GerentesController : Controller
         _context = context;
     }
 
-    // GET: Gerentes
     public IActionResult Index(string searchString, int? page)
     {
         var query = _context.TbProfissionals.AsQueryable();
 
         if (User.IsInRole("GerenteMedico"))
+        {
             query = query.Where(p => p.IdTipoProfissional == 1);
+        }
         else if (User.IsInRole("GerenteNutricionista"))
+        {
             query = query.Where(p => p.IdTipoProfissional == 2);
+        }
+        else if (User.IsInRole("GerenteGeral"))
+        {
+            // vê tudo
+        }
 
         if (!string.IsNullOrEmpty(searchString))
         {
-            query = query.Where(p => p.Nome.Contains(searchString) || p.Cpf.Contains(searchString));
+            query = query.Where(p =>
+                p.Nome.Contains(searchString) ||
+                p.Cpf.Contains(searchString));
         }
 
         int pageSize = 10;
@@ -36,99 +44,91 @@ public class GerentesController : Controller
 
         ViewData["CurrentFilter"] = searchString;
 
-        // Usamos ToPagedList (síncrono)
         return View(query.OrderBy(p => p.Nome).ToPagedList(pageNumber, pageSize));
     }
 
-    // GET: Gerentes/Details/5
     public async Task<IActionResult> Details(int? idprofissional)
     {
-        if (idprofissional == null)
-            return NotFound();
+        if (idprofissional == null) return NotFound();
 
-        var tbprofissional = await _context.TbProfissionals
-            .FirstOrDefaultAsync(m => m.IdProfissional == idprofissional);
+        var prof = await _context.TbProfissionals
+            .FirstOrDefaultAsync(x => x.IdProfissional == idprofissional);
 
-        if (tbprofissional == null)
-            return NotFound();
+        if (prof == null) return NotFound();
 
-        return View(tbprofissional);
+        return View(prof);
     }
 
-    // GET: Gerentes/Edit/5
     public async Task<IActionResult> Edit(int? idprofissional)
     {
-        if (idprofissional == null)
-            return NotFound();
+        if (idprofissional == null) return NotFound();
 
-        var tbprofissional = await _context.TbProfissionals.FindAsync(idprofissional);
-        if (tbprofissional == null)
-            return NotFound();
+        var prof = await _context.TbProfissionals.FindAsync(idprofissional);
 
-        return View(tbprofissional);
+        if (prof == null) return NotFound();
+
+        return View(prof);
     }
 
-    // POST: Gerentes/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idprofissional, [Bind("IdProfissional,Nome,Cpf,Especialidade")] TbProfissional tbprofissional)
+    public async Task<IActionResult> Edit(int idprofissional, TbProfissional tbprofissional)
     {
         if (idprofissional != tbprofissional.IdProfissional)
             return NotFound();
 
         if (ModelState.IsValid)
         {
-            try
-            {
-                _context.Update(tbprofissional);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!_context.TbProfissionals.Any(e => e.IdProfissional == tbprofissional.IdProfissional))
-                    return NotFound();
-                else
-                    throw;
-            }
+            var existente = await _context.TbProfissionals
+                .FirstOrDefaultAsync(p => p.IdProfissional == idprofissional);
+
+            if (existente == null)
+                return NotFound();
+
+            existente.Nome = tbprofissional.Nome;
+            existente.Cpf = tbprofissional.Cpf;
+            existente.Especialidade = tbprofissional.Especialidade;
+            existente.IdTipoProfissional = tbprofissional.IdTipoProfissional;
+
+            await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Index));
         }
+
         return View(tbprofissional);
     }
 
-    // GET: Gerentes/Delete/5
     public async Task<IActionResult> Delete(int? idprofissional)
     {
-        if (idprofissional == null)
-            return NotFound();
+        if (idprofissional == null) return NotFound();
 
-        var tbprofissional = await _context.TbProfissionals
-            .FirstOrDefaultAsync(m => m.IdProfissional == idprofissional);
+        var prof = await _context.TbProfissionals
+            .FirstOrDefaultAsync(x => x.IdProfissional == idprofissional);
 
-        if (tbprofissional == null)
-            return NotFound();
+        if (prof == null) return NotFound();
 
-        return View(tbprofissional);
+        return View(prof);
     }
 
-    // POST: Gerentes/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? idprofissional)
     {
-        var tbprofissional = await _context.TbProfissionals.FindAsync(idprofissional);
+        var prof = await _context.TbProfissionals
+            .FirstOrDefaultAsync(x => x.IdProfissional == idprofissional);
 
-        if (tbprofissional != null)
+        if (prof != null)
         {
-            var possuiPacientes = _context.TbMedicoPacientes
-                .Any(mp => mp.IdProfissional == idprofissional);
+            bool temPacientes = _context.TbMedicoPacientes
+                .Any(x => x.IdProfissional == idprofissional);
 
-            if (possuiPacientes)
+            if (temPacientes)
             {
-                ModelState.AddModelError("", "Não é possível excluir profissional com pacientes vinculados.");
-                return View(tbprofissional);
+                ModelState.AddModelError("", "Profissional possui pacientes vinculados.");
+                return View(prof);
             }
 
-            _context.TbProfissionals.Remove(tbprofissional);
+            _context.TbProfissionals.Remove(prof);
             await _context.SaveChangesAsync();
         }
 
