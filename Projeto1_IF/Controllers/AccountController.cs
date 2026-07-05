@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Projeto1_IF.Models;
 using System.Threading.Tasks;
 
@@ -9,11 +10,16 @@ namespace Projeto1_IF.Controllers
     {
         private readonly UserManager<IdentityUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly db_IFContext _dbContext;
 
-        public AccountController(UserManager<IdentityUser> userManager, RoleManager<IdentityRole> roleManager)
+        public AccountController(
+            UserManager<IdentityUser> userManager,
+            RoleManager<IdentityRole> roleManager,
+            db_IFContext dbContext)
         {
             _userManager = userManager;
             _roleManager = roleManager;
+            _dbContext = dbContext;
         }
 
         // GET: Account/Register
@@ -43,7 +49,19 @@ namespace Projeto1_IF.Controllers
                     // associa role ao usuário
                     await _userManager.AddToRoleAsync(user, role);
 
-                    TempData["MensagemSucesso"] = "Usuário cadastrado com sucesso!";
+                    // 🔥 cria também o registro em TbProfissional
+                    var profissional = new TbProfissional
+                    {
+                        Nome = email, // pode ajustar para pegar de um formulário mais completo
+                        Cpf = "00000000000", // precisa vir do cadastro real
+                        IdTipoProfissional = role == "Medico" ? 1 : 2,
+                        IdUser = user.Id // vincula ao Identity
+                    };
+
+                    _dbContext.TbProfissionals.Add(profissional);
+                    await _dbContext.SaveChangesAsync();
+
+                    TempData["MensagemSucesso"] = "Usuário e profissional cadastrados com sucesso!";
                     return RedirectToAction("Index", "Home");
                 }
 

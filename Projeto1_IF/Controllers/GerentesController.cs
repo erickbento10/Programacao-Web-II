@@ -47,6 +47,7 @@ public class GerentesController : Controller
         return View(query.OrderBy(p => p.Nome).ToPagedList(pageNumber, pageSize));
     }
 
+    [Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
     public async Task<IActionResult> Details(int? idprofissional)
     {
         if (idprofissional == null) return NotFound();
@@ -59,6 +60,7 @@ public class GerentesController : Controller
         return View(prof);
     }
 
+    [Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
     public async Task<IActionResult> Edit(int? idprofissional)
     {
         if (idprofissional == null) return NotFound();
@@ -72,6 +74,7 @@ public class GerentesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
     public async Task<IActionResult> Edit(int idprofissional, TbProfissional tbprofissional)
     {
         if (idprofissional != tbprofissional.IdProfissional)
@@ -98,6 +101,7 @@ public class GerentesController : Controller
         return View(tbprofissional);
     }
 
+    [Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
     public async Task<IActionResult> Delete(int? idprofissional)
     {
         if (idprofissional == null) return NotFound();
@@ -112,6 +116,7 @@ public class GerentesController : Controller
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
     public async Task<IActionResult> DeleteConfirmed(int? idprofissional)
     {
         var prof = await _context.TbProfissionals

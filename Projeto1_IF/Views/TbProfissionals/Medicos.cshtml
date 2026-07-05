@@ -1,0 +1,40 @@
+@model IEnumerable<Projeto1_IF.Models.TbProfissional>
+
+@{
+    ViewData["Title"] = "Lista de Médicos";
+}
+
+<h2>Lista de Médicos</h2>
+
+@if (Model != null && Model.Any())
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>CPF</th>
+                <th>Contrato</th>
+                <th>Cidade</th>
+                <th>Usuário (IdUser)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var medico in Model)
+            {
+                <tr>
+                    <td>@medico.Nome</td>
+                    <td>@medico.Cpf</td>
+                    <td>@medico.IdContrato</td>
+                    <td>@medico.IdCidade</td>
+                    <td>@medico.IdUser</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>Nenhum médico cadastrado.</p>
+}
+
+<a asp-controller="TbProfissionals" asp-action="Index" class="btn btn-secondary">Voltar</a>

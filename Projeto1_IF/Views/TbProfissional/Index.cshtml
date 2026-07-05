@@ -1,197 +1,125 @@
-@model IEnumerable<Projeto1_IF.Models.TbProfissional>
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
-@{
-    ViewData["Title"] = "Index";
+namespace Projeto1_IF.Models
+{
+[Table("tbProfissional")]
+[Index("IdCidade", Name = "IX_tbProfissional_IdCidade")]
+[Index("IdContrato", Name = "IX_tbProfissional_IdContrato")]
+[Index("IdTipoAcesso", Name = "IX_tbProfissional_IdTipoAcesso")]
+[Index("Cpf", IsUnique = true, Name = "IX_tbProfissional_Cpf")]
+public partial class TbProfissional
+{
+[Key]
+public int IdProfissional { get; set; }
+
+public int? IdTipoProfissional { get; set; }  // 1 = Médico, 2 = Nutricionista
+public int? IdContrato { get; set; }
+public int? IdTipoAcesso { get; set; }
+public int? IdCidade { get; set; }
+
+[StringLength(128)]
+public string? IdUser { get; set; }
+
+[StringLength(100)]
+[Unicode(false)]
+public string? Nome { get; set; }
+
+[Column("CPF")]
+[StringLength(11)]
+[Unicode(false)]
+public string? Cpf { get; set; }
+
+[Column("CRM_CRN")]
+[StringLength(20)]
+[Unicode(false)]
+public string? CrmCrn { get; set; }
+
+[StringLength(100)]
+[Unicode(false)]
+public string? Especialidade { get; set; }
+
+[StringLength(100)]
+[Unicode(false)]
+public string? Logradouro { get; set; }
+
+[StringLength(10)]
+[Unicode(false)]
+public string? Numero { get; set; }
+
+[StringLength(100)]
+[Unicode(false)]
+public string? Bairro { get; set; }
+
+[Column("CEP")]
+[StringLength(10)]
+[Unicode(false)]
+public string? Cep { get; set; }
+
+[StringLength(100)]
+[Unicode(false)]
+public string? Cidade { get; set; }
+
+[StringLength(2)]
+[Unicode(false)]
+public string? Estado { get; set; }
+
+[Column("DDD1")]
+[StringLength(2)]
+[Unicode(false)]
+public string? Ddd1 { get; set; }
+
+[Column("DDD2")]
+[StringLength(2)]
+[Unicode(false)]
+public string? Ddd2 { get; set; }
+
+[StringLength(25)]
+[Unicode(false)]
+public string? Telefone1 { get; set; }
+
+[StringLength(25)]
+[Unicode(false)]
+public string? Telefone2 { get; set; }
+
+[Column(TypeName = "decimal(10, 2)")]
+public decimal? Salario { get; set; }
+
+// 🔗 Navegação
+[ForeignKey("IdCidade")]
+[InverseProperty("TbProfissionals")]
+public virtual TbCidade? IdCidadeNavigation { get; set; }
+
+[ForeignKey("IdContrato")]
+[InverseProperty("TbProfissionals")]
+public virtual TbContrato? IdContratoNavigation { get; set; }
+
+[ForeignKey("IdTipoAcesso")]
+[InverseProperty("TbProfissionals")]
+public virtual TbTipoAcesso? IdTipoAcessoNavigation { get; set; }
+
+[InverseProperty("IdProfissionalNavigation")]
+public virtual ICollection<TbHoraPacienteProfissional>
+TbHoraPacienteProfissionals { get; set; } = new List<TbHoraPacienteProfissional>
+();
+
+[InverseProperty("IdProfissionalNavigation")]
+public virtual ICollection<TbMedicoPaciente>
+TbMedicoPacientes { get; set; } = new List<TbMedicoPaciente>
+();
+
+[InverseProperty("IdProfissionalNavigation")]
+public virtual ICollection<TbPerguntum>
+TbPergunta { get; set; } = new List<TbPerguntum>
+();
+
+// ✅ Correto: coleção de receitas médicas
+[InverseProperty("IdProfissionalNavigation")]
+public virtual ICollection<TbReceitaMedicaPadrao>
+TbReceitaMedicaPadraos { get; set; } = new List<TbReceitaMedicaPadrao>
+();
 }
-
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.IdTipoProfissional)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IdContrato)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IdTipoAcesso)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IdCidade)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IdUser)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Nome)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Cpf)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.CrmCrn)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Especialidade)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Logradouro)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Numero)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Bairro)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Cep)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Cidade)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Estado)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Ddd1)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Ddd2)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Telefone1)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Telefone2)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Salario)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IdCidadeNavigation)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IdContratoNavigation)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IdTipoAcessoNavigation)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbHoraPacienteProfissionals)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbMedicoPacientes)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbPergunta)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbReceitaAlimentarPadraos)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TbReceitaMedicaPadraos)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.IdTipoProfissional)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IdContrato)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IdTipoAcesso)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IdCidade)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IdUser)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Nome)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Cpf)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.CrmCrn)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Especialidade)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Logradouro)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Numero)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Bairro)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Cep)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Cidade)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Estado)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Ddd1)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Ddd2)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Telefone1)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Telefone2)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Salario)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IdCidadeNavigation)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IdContratoNavigation)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IdTipoAcessoNavigation)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbHoraPacienteProfissionals)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbMedicoPacientes)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbPergunta)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbReceitaAlimentarPadraos)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TbReceitaMedicaPadraos)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.IdProfissional">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.IdProfissional">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.IdProfissional">Delete</a>
-            </td>
-        </tr>
 }
-    </tbody>
-</table>

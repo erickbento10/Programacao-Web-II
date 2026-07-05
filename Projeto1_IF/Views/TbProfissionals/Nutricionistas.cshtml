@@ -1,0 +1,40 @@
+@model IEnumerable<Projeto1_IF.Models.TbProfissional>
+
+@{
+    ViewData["Title"] = "Lista de Nutricionistas";
+}
+
+<h2>Lista de Nutricionistas</h2>
+
+@if (Model != null && Model.Any())
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>CPF</th>
+                <th>Contrato</th>
+                <th>Cidade</th>
+                <th>Usuário (IdUser)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var nutricionista in Model)
+            {
+                <tr>
+                    <td>@nutricionista.Nome</td>
+                    <td>@nutricionista.Cpf</td>
+                    <td>@nutricionista.IdContrato</td>
+                    <td>@nutricionista.IdCidade</td>
+                    <td>@nutricionista.IdUser</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>Nenhum nutricionista cadastrado.</p>
+}
+
+<a asp-controller="TbProfissionals" asp-action="Index" class="btn btn-secondary">Voltar</a>

@@ -15,9 +15,7 @@ public class TbPacientesController : Controller
         _context = context;
     }
 
-    // ======================================
     // INDEX (PACIENTES DO PROFISSIONAL LOGADO)
-    // ======================================
     public async Task<IActionResult> Index()
     {
         var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -25,10 +23,8 @@ public class TbPacientesController : Controller
         if (userId == null)
             return Forbid();
 
-        // 🔥 IMPORTANTE:
-        // Aqui estamos assumindo que IdProfissional = Id do IdentityUser
         var profissional = await _context.TbProfissionals
-            .FirstOrDefaultAsync(p => p.IdProfissional.ToString() == userId);
+            .FirstOrDefaultAsync(p => p.IdUser == userId);
 
         if (profissional == null)
             return Forbid();
@@ -42,9 +38,7 @@ public class TbPacientesController : Controller
         return View(pacientes);
     }
 
-    // ======================================
     // CREATE
-    // ======================================
     public IActionResult Create()
     {
         return View();
@@ -68,7 +62,7 @@ public class TbPacientesController : Controller
                 return Forbid();
 
             var profissional = await _context.TbProfissionals
-                .FirstOrDefaultAsync(p => p.IdProfissional.ToString() == userId);
+                .FirstOrDefaultAsync(p => p.IdUser == userId);
 
             if (profissional == null)
                 return Forbid();
@@ -101,9 +95,7 @@ public class TbPacientesController : Controller
         return View(paciente);
     }
 
-    // ======================================
     // EDIT
-    // ======================================
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null) return NotFound();
@@ -139,9 +131,7 @@ public class TbPacientesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // ======================================
     // DELETE
-    // ======================================
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null) return NotFound();
@@ -178,9 +168,7 @@ public class TbPacientesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // ======================================
     // SEGURANÇA
-    // ======================================
     private async Task<bool> UsuarioTemAcesso(int idPaciente)
     {
         var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -189,7 +177,7 @@ public class TbPacientesController : Controller
             return false;
 
         var profissional = await _context.TbProfissionals
-            .FirstOrDefaultAsync(p => p.IdProfissional.ToString() == userId);
+            .FirstOrDefaultAsync(p => p.IdUser == userId);
 
         if (profissional == null)
             return false;

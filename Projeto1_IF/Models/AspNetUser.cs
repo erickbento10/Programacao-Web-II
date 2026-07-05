@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Projeto1_IF.Models;
 
+[Index("NormalizedUserName", Name = "UserNameIndex", IsUnique = true)]
 [Index("NormalizedEmail", Name = "EmailIndex")]
 public partial class AspNetUser
 {
@@ -46,16 +47,13 @@ public partial class AspNetUser
 
     public int AccessFailedCount { get; set; }
 
-    [InverseProperty("User")]
-    public virtual ICollection<AspNetUserClaim> AspNetUserClaims { get; set; } = new List<AspNetUserClaim>();
-
+    // Relacionamentos
     [InverseProperty("User")]
     public virtual ICollection<AspNetUserLogin> AspNetUserLogins { get; set; } = new List<AspNetUserLogin>();
 
     [InverseProperty("User")]
     public virtual ICollection<AspNetUserToken> AspNetUserTokens { get; set; } = new List<AspNetUserToken>();
 
-    [ForeignKey("UserId")]
     [InverseProperty("Users")]
     public virtual ICollection<AspNetRole> Roles { get; set; } = new List<AspNetRole>();
 }

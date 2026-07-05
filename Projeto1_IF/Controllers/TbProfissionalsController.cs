@@ -9,16 +9,17 @@ using System.Threading.Tasks;
 
 namespace Projeto1_IF.Controllers
 {
-    public class TbProfissionalsController : Controller
+    public class ProfissionaisController : Controller
     {
         private readonly db_IFContext _context;
 
-        public TbProfissionalsController(db_IFContext context)
+        public ProfissionaisController(db_IFContext context)
         {
             _context = context;
         }
 
-        // GET: /Profissionals
+        // GET: /Profissionais
+        // Apenas Gerentes podem listar todos os profissionais
         [Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
         public async Task<IActionResult> Index()
         {
@@ -26,14 +27,35 @@ namespace Projeto1_IF.Controllers
             return View(profissionais);
         }
 
-        // GET: /Profissionals/Create
+        // GET: /Profissionais/Medicos
+        [Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
+        public async Task<IActionResult> Medicos()
+        {
+            var medicos = await _context.TbProfissionals
+                .Where(p => p.IdTipoProfissional == 1)
+                .ToListAsync();
+            return View(medicos);
+        }
+
+        // GET: /Profissionais/Nutricionistas
+        [Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
+        public async Task<IActionResult> Nutricionistas()
+        {
+            var nutricionistas = await _context.TbProfissionals
+                .Where(p => p.IdTipoProfissional == 2)
+                .ToListAsync();
+            return View(nutricionistas);
+        }
+
+        // GET: /Profissionais/Create
+        // Apenas Médicos e Nutricionistas podem se cadastrar
         [Authorize(Roles = "Medico,Nutricionista")]
         public IActionResult Create()
         {
             return View();
         }
 
-        // POST: /Profissionals/Create
+        // POST: /Profissionais/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Medico,Nutricionista")]
@@ -49,7 +71,7 @@ namespace Projeto1_IF.Controllers
             return View(profissional);
         }
 
-        // GET: /Profissionals/Edit/5
+        // GET: /Profissionais/Edit/5
         [Authorize(Roles = "Medico,Nutricionista,GerenteMedico,GerenteNutricionista,GerenteGeral")]
         public async Task<IActionResult> Edit(int? id)
         {
@@ -61,7 +83,7 @@ namespace Projeto1_IF.Controllers
             return View(profissional);
         }
 
-        // POST: /Profissionals/Edit/5
+        // POST: /Profissionais/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Medico,Nutricionista,GerenteMedico,GerenteNutricionista,GerenteGeral")]
@@ -101,7 +123,7 @@ namespace Projeto1_IF.Controllers
             return View(profissional);
         }
 
-        // GET: /Profissionals/Delete/5
+        // GET: /Profissionais/Delete/5
         [Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
         public async Task<IActionResult> Delete(int? id)
         {
@@ -114,7 +136,7 @@ namespace Projeto1_IF.Controllers
             return View(profissional);
         }
 
-        // POST: /Profissionals/Delete/5
+        // POST: /Profissionais/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "GerenteMedico,GerenteNutricionista,GerenteGeral")]
@@ -126,7 +148,7 @@ namespace Projeto1_IF.Controllers
 
             if (profissional != null)
             {
-                if (profissional != null && profissional.TbMedicoPacientes.Any())
+                if (profissional.TbMedicoPacientes.Any())
                 {
                     TempData["MensagemErro"] = "Não é possível excluir profissional com pacientes vinculados.";
                     return RedirectToAction(nameof(Index));

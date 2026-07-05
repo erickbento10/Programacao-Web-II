@@ -6,105 +6,107 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 
-namespace Projeto1_IF.Models;
-
-[Table("tbPaciente")]
-[Index("IdCidade", Name = "IX_tbPaciente_IdCidade")]
-[Index("Cpf", IsUnique = true, Name = "IX_tbPaciente_Cpf")]
-public partial class TbPaciente
+namespace Projeto1_IF.Models
 {
-    [Key]
-    public int IdPaciente { get; set; }
+    [Table("tbPaciente")]
+    [Index("IdCidade", Name = "IX_tbPaciente_IdCidade")]
+    [Index("Cpf", IsUnique = true, Name = "IX_tbPaciente_Cpf")]
+    public partial class TbPaciente
+    {
+        [Key]
+        public int IdPaciente { get; set; }
 
-    [Required(ErrorMessage = "O nome é obrigatório.")]
-    [StringLength(100, ErrorMessage = "O nome deve ter no máximo 100 caracteres.")]
-    [Unicode(false)]
-    public string Nome { get; set; }
+        [Required(ErrorMessage = "O nome é obrigatório.")]
+        [StringLength(100)]
+        [Unicode(false)]
+        public string Nome { get; set; }
 
-    [Required(ErrorMessage = "O RG é obrigatório.")]
-    [Column("RG")]
-    [StringLength(15, ErrorMessage = "O RG deve ter no máximo 15 caracteres.")]
-    [Unicode(false)]
-    public string Rg { get; set; }
+        [Required(ErrorMessage = "O RG é obrigatório.")]
+        [Column("RG")]
+        [StringLength(15)]
+        [Unicode(false)]
+        public string Rg { get; set; }
 
-    [Required(ErrorMessage = "O CPF é obrigatório.")]
-    [Column("CPF")]
-    [StringLength(11, MinimumLength = 11, ErrorMessage = "CPF deve conter exatamente 11 dígitos.")]
-    [RegularExpression(@"^\d{11}$", ErrorMessage = "CPF deve conter apenas números e ter 11 dígitos.")]
-    [Unicode(false)]
-    public string Cpf { get; set; }
+        [Required(ErrorMessage = "O CPF é obrigatório.")]
+        [Column("CPF")]
+        [StringLength(11, MinimumLength = 11)]
+        [RegularExpression(@"^\d{11}$", ErrorMessage = "CPF deve conter apenas números e ter 11 dígitos.")]
+        [Unicode(false)]
+        public string Cpf { get; set; }
 
-    [Required(ErrorMessage = "A data de nascimento é obrigatória.")]
-    public DateTime DataNascimento { get; set; }   // ✅ Ajustado para DateTime
+        [Required(ErrorMessage = "A data de nascimento é obrigatória.")]
+        public DateTime DataNascimento { get; set; }
 
-    [StringLength(100)]
-    [Unicode(false)]
-    public string NomeResponsavel { get; set; }
+        [StringLength(100)]
+        [Unicode(false)]
+        public string NomeResponsavel { get; set; }
 
-    [Required(ErrorMessage = "O sexo é obrigatório.")]
-    [StringLength(1, ErrorMessage = "Sexo deve ser 'M' ou 'F'.")]
-    [Unicode(false)]
-    public string Sexo { get; set; }
+        [Required(ErrorMessage = "O sexo é obrigatório.")]
+        [StringLength(1)]
+        [Unicode(false)]
+        public string Sexo { get; set; }
 
-    public int Etnia { get; set; }
+        public int Etnia { get; set; }
 
-    [StringLength(100)]
-    [Unicode(false)]
-    public string Endereco { get; set; }
+        [StringLength(100)]
+        [Unicode(false)]
+        public string Endereco { get; set; }
 
-    [StringLength(50)]
-    [Unicode(false)]
-    public string Bairro { get; set; }
+        [StringLength(50)]
+        [Unicode(false)]
+        public string Bairro { get; set; }
 
-    public int? IdCidade { get; set; }
+        public int? IdCidade { get; set; }
 
-    [StringLength(25)]
-    [Unicode(false)]
-    public string TelResidencial { get; set; }
+        [StringLength(25)]
+        [Unicode(false)]
+        public string TelResidencial { get; set; }
 
-    [StringLength(25)]
-    [Unicode(false)]
-    public string TelComercial { get; set; }
+        [StringLength(25)]
+        [Unicode(false)]
+        public string TelComercial { get; set; }
 
-    [StringLength(25)]
-    [Unicode(false)]
-    public string TelCelular { get; set; }
+        [StringLength(25)]
+        [Unicode(false)]
+        public string TelCelular { get; set; }
 
-    [StringLength(30)]
-    [Unicode(false)]
-    public string Profissao { get; set; }
+        [StringLength(30)]
+        [Unicode(false)]
+        public string Profissao { get; set; }
 
-    public bool? FlgAtleta { get; set; }
-    public bool? FlgGestante { get; set; }
+        public bool? FlgAtleta { get; set; }
+        public bool? FlgGestante { get; set; }
 
-    [ForeignKey("IdCidade")]
-    [InverseProperty("TbPacientes")]
-    public virtual TbCidade IdCidadeNavigation { get; set; }
+        [ForeignKey("IdCidade")]
+        [InverseProperty("TbPacientes")]
+        public virtual TbCidade IdCidadeNavigation { get; set; }
 
-    [InverseProperty("IdPacienteNavigation")]
-    public virtual ICollection<TbAntropometrium> TbAntropometria { get; set; } = new List<TbAntropometrium>();
+        // 🔗 Navegações
+        [InverseProperty("IdPacienteNavigation")]
+        public virtual ICollection<TbAntropometrium> TbAntropometria { get; set; } = new List<TbAntropometrium>();
 
-    [InverseProperty("IdPacienteNavigation")]
-    public virtual ICollection<TbEscalaBristolPacienteConsultum> TbEscalaBristolPacienteConsulta { get; set; } = new List<TbEscalaBristolPacienteConsultum>();
+        [InverseProperty("IdPacienteNavigation")]
+        public virtual ICollection<TbEscalaBristolPacienteConsultum> TbEscalaBristolPacienteConsulta { get; set; } = new List<TbEscalaBristolPacienteConsultum>();
 
-    [InverseProperty("IdPacienteNavigation")]
-    public virtual ICollection<TbExameXPaciente> TbExameXPacientes { get; set; } = new List<TbExameXPaciente>();
+        [InverseProperty("IdPacienteNavigation")]
+        public virtual ICollection<TbExameXPaciente> TbExameXPacientes { get; set; } = new List<TbExameXPaciente>();
 
-    [InverseProperty("IdPacienteNavigation")]
-    public virtual ICollection<TbHistoriaPatologica> TbHistoriaPatologicas { get; set; } = new List<TbHistoriaPatologica>();
+        [InverseProperty("IdPacienteNavigation")]
+        public virtual ICollection<TbHistoriaPatologica> TbHistoriaPatologicas { get; set; } = new List<TbHistoriaPatologica>();
 
-    [InverseProperty("IdPacienteNavigation")]
-    public virtual ICollection<TbHistoricoAlimentarNutricional> TbHistoricoAlimentarNutricionals { get; set; } = new List<TbHistoricoAlimentarNutricional>();
+        [InverseProperty("IdPacienteNavigation")]
+        public virtual ICollection<TbHistoricoAlimentarNutricional> TbHistoricoAlimentarNutricionals { get; set; } = new List<TbHistoricoAlimentarNutricional>();
 
-    [InverseProperty("IdPacienteNavigation")]
-    public virtual ICollection<TbHistoricoDoencaAtual> TbHistoricoDoencaAtuals { get; set; } = new List<TbHistoricoDoencaAtual>();
+        [InverseProperty("IdPacienteNavigation")]
+        public virtual ICollection<TbHistoricoDoencaAtual> TbHistoricoDoencaAtuals { get; set; } = new List<TbHistoricoDoencaAtual>();
 
-    [InverseProperty("IdPacienteNavigation")]
-    public virtual ICollection<TbHistoricoSocialAlimentar> TbHistoricoSocialAlimentars { get; set; } = new List<TbHistoricoSocialAlimentar>();
+        [InverseProperty("IdPacienteNavigation")]
+        public virtual ICollection<TbHistoricoSocialAlimentar> TbHistoricoSocialAlimentars { get; set; } = new List<TbHistoricoSocialAlimentar>();
 
-    [InverseProperty("IdPacienteNavigation")]
-    public virtual ICollection<TbHoraPacienteProfissional> TbHoraPacienteProfissionals { get; set; } = new List<TbHoraPacienteProfissional>();
+        [InverseProperty("IdPacienteNavigation")]
+        public virtual ICollection<TbHoraPacienteProfissional> TbHoraPacienteProfissionals { get; set; } = new List<TbHoraPacienteProfissional>();
 
-    [InverseProperty("IdPacienteNavigation")]
-    public virtual ICollection<TbMedicoPaciente> TbMedicoPacientes { get; set; } = new List<TbMedicoPaciente>();
+        [InverseProperty("IdPacienteNavigation")]
+        public virtual ICollection<TbMedicoPaciente> TbMedicoPacientes { get; set; } = new List<TbMedicoPaciente>();
+    }
 }
