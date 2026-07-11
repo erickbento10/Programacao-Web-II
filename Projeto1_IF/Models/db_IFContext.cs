@@ -52,7 +52,21 @@ namespace Projeto1_IF.Models
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder); // ✅ mantém configuração do Identity
+            base.OnModelCreating(modelBuilder); // mantém configuração do Identity
+
+            // Exclusão em cascata: Profissional -> Vínculos -> Pacientes
+            modelBuilder.Entity<TbMedicoPaciente>()
+                .HasOne(mp => mp.IdProfissionalNavigation)
+                .WithMany(p => p.TbMedicoPacientes)
+                .HasForeignKey(mp => mp.IdProfissional)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<TbMedicoPaciente>()
+                .HasOne(mp => mp.IdPacienteNavigation)
+                .WithMany(p => p.TbMedicoPacientes)
+                .HasForeignKey(mp => mp.IdPaciente)
+                .OnDelete(DeleteBehavior.Cascade);
+
             OnModelCreatingPartial(modelBuilder);
         }
 

@@ -1,37 +1,123 @@
-﻿@{
-    ViewData["Title"] = "Cadastrar Usuário";
+﻿using System.ComponentModel.DataAnnotations;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+using Projeto1_IF.Models;
+
+namespace Projeto1_IF.Areas.Identity.Pages.Account
+{
+[AllowAnonymous]
+public class RegisterModel : PageModel
+{
+private readonly SignInManager<IdentityUser>
+_signInManager;
+private readonly UserManager<IdentityUser>
+_userManager;
+private readonly RoleManager<IdentityRole>
+_roleManager;
+private readonly db_IFContext _context;
+
+public RegisterModel(
+UserManager<IdentityUser>
+userManager,
+SignInManager<IdentityUser>
+signInManager,
+RoleManager<IdentityRole>
+roleManager,
+db_IFContext context)
+{
+_userManager = userManager;
+_signInManager = signInManager;
+_roleManager = roleManager;
+_context = context;
 }
 
-<h2>Cadastrar Usuário</h2>
+[BindProperty]
+public InputModel Input { get; set; }
 
-<form asp-action="Register" method="post">
-    <div class="form-group">
-        <label>Email</label>
-        <input type="email" name="email" class="form-control" required />
-    </div>
+public string ReturnUrl { get; set; }
 
-    <div class="form-group">
-        <label>Senha</label>
-        <input type="password" name="password" class="form-control" required />
-    </div>
+public class InputModel
+{
+[Required]
+[EmailAddress]
+public string Email { get; set; }
 
-    <div class="form-group">
-        <label>Nome</label>
-        <input type="text" name="nome" class="form-control" required />
-    </div>
+[Required]
+[DataType(DataType.Password)]
+[StringLength(100, MinimumLength = 6)]
+public string Password { get; set; }
 
-    <div class="form-group">
-        <label>CPF</label>
-        <input type="text" name="cpf" class="form-control" required maxlength="11" />
-    </div>
+[Required]
+[DataType(DataType.Password)]
+[Compare("Password", ErrorMessage = "As senhas não conferem.")]
+public string ConfirmPassword { get; set; }
 
-    <div class="form-group">
-        <label>Tipo de Usuário</label>
-        <select name="role" class="form-control" required>
-            <option value="Medico">Médico</option>
-            <option value="Nutricionista">Nutricionista</option>
-        </select>
-    </div>
+[Required]
+public string Nome { get; set; }
 
-    <button type="submit" class="btn btn-primary">Cadastrar</button>
-</form>
+[Required]
+[StringLength(11)]
+public string Cpf { get; set; }
+
+[Required]
+public string Role { get; set; } // Medico ou Nutricionista
+}
+
+public void OnGet(string returnUrl = null)
+{
+ReturnUrl = returnUrl;
+}
+
+public async Task<IActionResult>
+OnPostAsync(string returnUrl = null)
+{
+returnUrl ??= Url.Content("~/");
+
+if (ModelState.IsValid)
+{
+var user = new IdentityUser { UserName = Input.Email, Email = Input.Email };
+var result = await _userManager.CreateAsync(user, Input.Password);
+
+if (result.Succeeded)
+{
+// garante que a role existe
+if (!await _roleManager.RoleExistsAsync(Input.Role))
+{
+await _roleManager.CreateAsync(new IdentityRole(Input.Role));
+}
+
+// adiciona o usuário à role escolhida
+await _userManager.AddToRoleAsync(user, Input.Role);
+
+// grava também na tabela TbProfissional
+var profissional = new TbProfissional
+{
+Nome = Input.Nome,
+Cpf = Input.Cpf,
+IdUser = user.Id,
+IdTipoProfissional = Input.Role == "Medico" ? 1 : 2
+};
+
+_context.TbProfissionals.Add(profissional);
+await _context.SaveChangesAsync();
+
+await _signInManager.SignInAsync(user, isPersistent: false);
+return LocalRedirect(returnUrl);
+}
+
+foreach (var error in result.Errors)
+{
+ModelState.AddModelError(string.Empty, error.Description);
+}
+}
+
+// se falhar, volta para a página
+return Page();
+}
+}
+}

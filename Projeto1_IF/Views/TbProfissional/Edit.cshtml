@@ -1,125 +1,73 @@
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.EntityFrameworkCore;
+@model Projeto1_IF.Models.TbProfissional
 
-namespace Projeto1_IF.Models
-{
-[Table("tbProfissional")]
-[Index("IdCidade", Name = "IX_tbProfissional_IdCidade")]
-[Index("IdContrato", Name = "IX_tbProfissional_IdContrato")]
-[Index("IdTipoAcesso", Name = "IX_tbProfissional_IdTipoAcesso")]
-[Index("Cpf", IsUnique = true, Name = "IX_tbProfissional_Cpf")]
-public partial class TbProfissional
-{
-[Key]
-public int IdProfissional { get; set; }
-
-public int? IdTipoProfissional { get; set; }  // 1 = Médico, 2 = Nutricionista
-public int? IdContrato { get; set; }
-public int? IdTipoAcesso { get; set; }
-public int? IdCidade { get; set; }
-
-[StringLength(128)]
-public string? IdUser { get; set; }
-
-[StringLength(100)]
-[Unicode(false)]
-public string? Nome { get; set; }
-
-[Column("CPF")]
-[StringLength(11)]
-[Unicode(false)]
-public string? Cpf { get; set; }
-
-[Column("CRM_CRN")]
-[StringLength(20)]
-[Unicode(false)]
-public string? CrmCrn { get; set; }
-
-[StringLength(100)]
-[Unicode(false)]
-public string? Especialidade { get; set; }
-
-[StringLength(100)]
-[Unicode(false)]
-public string? Logradouro { get; set; }
-
-[StringLength(10)]
-[Unicode(false)]
-public string? Numero { get; set; }
-
-[StringLength(100)]
-[Unicode(false)]
-public string? Bairro { get; set; }
-
-[Column("CEP")]
-[StringLength(10)]
-[Unicode(false)]
-public string? Cep { get; set; }
-
-[StringLength(100)]
-[Unicode(false)]
-public string? Cidade { get; set; }
-
-[StringLength(2)]
-[Unicode(false)]
-public string? Estado { get; set; }
-
-[Column("DDD1")]
-[StringLength(2)]
-[Unicode(false)]
-public string? Ddd1 { get; set; }
-
-[Column("DDD2")]
-[StringLength(2)]
-[Unicode(false)]
-public string? Ddd2 { get; set; }
-
-[StringLength(25)]
-[Unicode(false)]
-public string? Telefone1 { get; set; }
-
-[StringLength(25)]
-[Unicode(false)]
-public string? Telefone2 { get; set; }
-
-[Column(TypeName = "decimal(10, 2)")]
-public decimal? Salario { get; set; }
-
-// 🔗 Navegação
-[ForeignKey("IdCidade")]
-[InverseProperty("TbProfissionals")]
-public virtual TbCidade? IdCidadeNavigation { get; set; }
-
-[ForeignKey("IdContrato")]
-[InverseProperty("TbProfissionals")]
-public virtual TbContrato? IdContratoNavigation { get; set; }
-
-[ForeignKey("IdTipoAcesso")]
-[InverseProperty("TbProfissionals")]
-public virtual TbTipoAcesso? IdTipoAcessoNavigation { get; set; }
-
-[InverseProperty("IdProfissionalNavigation")]
-public virtual ICollection<TbHoraPacienteProfissional>
-TbHoraPacienteProfissionals { get; set; } = new List<TbHoraPacienteProfissional>
-();
-
-[InverseProperty("IdProfissionalNavigation")]
-public virtual ICollection<TbMedicoPaciente>
-TbMedicoPacientes { get; set; } = new List<TbMedicoPaciente>
-();
-
-[InverseProperty("IdProfissionalNavigation")]
-public virtual ICollection<TbPerguntum>
-TbPergunta { get; set; } = new List<TbPerguntum>
-();
-
-// ✅ Correto: coleção de receitas médicas
-[InverseProperty("IdProfissionalNavigation")]
-public virtual ICollection<TbReceitaMedicaPadrao>
-TbReceitaMedicaPadraos { get; set; } = new List<TbReceitaMedicaPadrao>
-();
+@{
+    ViewData["Title"] = "Edit";
 }
+
+<h1>Editar Profissional</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <!-- Ajuste: method="post" para garantir envio correto -->
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!-- Campo hidden para enviar o Id -->
+            <input type="hidden" asp-for="IdProfissional" />
+
+            <!-- Tipo de Profissional -->
+            <div class="form-group">
+                <label asp-for="IdTipoProfissional">Tipo de Profissional</label>
+                <select asp-for="IdTipoProfissional" class="form-control">
+                    <option value="1">Médico</option>
+                    <option value="2">Nutricionista</option>
+                </select>
+                <span asp-validation-for="IdTipoProfissional" class="text-danger"></span>
+            </div>
+
+            <!-- Nome -->
+            <div class="form-group">
+                <label asp-for="Nome"></label>
+                <input asp-for="Nome" class="form-control" />
+                <span asp-validation-for="Nome" class="text-danger"></span>
+            </div>
+
+            <!-- CPF -->
+            <div class="form-group">
+                <label asp-for="Cpf"></label>
+                <input asp-for="Cpf" class="form-control" />
+                <span asp-validation-for="Cpf" class="text-danger"></span>
+            </div>
+
+            <!-- Especialidade -->
+            <div class="form-group">
+                <label asp-for="Especialidade"></label>
+                <input asp-for="Especialidade" class="form-control" />
+            </div>
+
+            <!-- CRM/CRN -->
+            <div class="form-group">
+                <label asp-for="CrmCrn"></label>
+                <input asp-for="CrmCrn" class="form-control" />
+            </div>
+
+            <!-- Salário -->
+            <div class="form-group">
+                <label asp-for="Salario"></label>
+                <input asp-for="Salario" class="form-control" />
+            </div>
+
+            <br />
+            <button type="submit" class="btn btn-primary">Salvar</button>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
 }

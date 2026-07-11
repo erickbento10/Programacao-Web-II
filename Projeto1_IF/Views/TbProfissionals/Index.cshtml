@@ -1,15 +1,28 @@
 @model IEnumerable<Projeto1_IF.Models.TbProfissional>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Profissionais";
 }
 
 <h1>Profissionais</h1>
 
 <p>
     <a asp-action="Create" class="btn btn-primary">Novo Profissional</a>
-    <a asp-action="Medicos" class="btn btn-success">Ver Médicos</a>
-    <a asp-action="Nutricionistas" class="btn btn-info">Ver Nutricionistas</a>
+
+    @* Regras de exibição dos botões conforme o perfil *@
+    @if (User.IsInRole("GerenteMedico"))
+    {
+        <a asp-action="Medicos" class="btn btn-success">Ver Médicos</a>
+    }
+    else if (User.IsInRole("GerenteNutricionista"))
+    {
+        <a asp-action="Nutricionistas" class="btn btn-info">Ver Nutricionistas</a>
+    }
+    else if (User.IsInRole("GerenteGeral"))
+    {
+        <a asp-action="Medicos" class="btn btn-success">Ver Médicos</a>
+        <a asp-action="Nutricionistas" class="btn btn-info">Ver Nutricionistas</a>
+    }
 </p>
 
 <table class="table table-striped table-bordered">

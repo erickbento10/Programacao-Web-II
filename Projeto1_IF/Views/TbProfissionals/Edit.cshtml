@@ -9,8 +9,11 @@
 
 <div class="row">
     <div class="col-md-6">
-        <form asp-action="Edit">
+        <!-- Ajuste: incluir asp-route-id para enviar o id corretamente -->
+        <form asp-action="Edit" asp-route-id="@Model.IdProfissional" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!-- Campo hidden para enviar o Id -->
             <input type="hidden" asp-for="IdProfissional" />
 
             <!-- Tipo de Profissional -->

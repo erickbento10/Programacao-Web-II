@@ -35,8 +35,8 @@ public class GerentesController : Controller
         if (!string.IsNullOrEmpty(searchString))
         {
             query = query.Where(p =>
-                p.Nome.Contains(searchString) ||
-                p.Cpf.Contains(searchString));
+              (p.Nome ?? "").Contains(searchString) ||
+             (p.Cpf ?? "").Contains(searchString));
         }
 
         int pageSize = 10;

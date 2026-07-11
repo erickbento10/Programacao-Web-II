@@ -1,125 +1,70 @@
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.EntityFrameworkCore;
+@model IEnumerable<Projeto1_IF.Models.TbProfissional>
 
-namespace Projeto1_IF.Models
-{
-[Table("tbProfissional")]
-[Index("IdCidade", Name = "IX_tbProfissional_IdCidade")]
-[Index("IdContrato", Name = "IX_tbProfissional_IdContrato")]
-[Index("IdTipoAcesso", Name = "IX_tbProfissional_IdTipoAcesso")]
-[Index("Cpf", IsUnique = true, Name = "IX_tbProfissional_Cpf")]
-public partial class TbProfissional
-{
-[Key]
-public int IdProfissional { get; set; }
-
-public int? IdTipoProfissional { get; set; }  // 1 = Médico, 2 = Nutricionista
-public int? IdContrato { get; set; }
-public int? IdTipoAcesso { get; set; }
-public int? IdCidade { get; set; }
-
-[StringLength(128)]
-public string? IdUser { get; set; }
-
-[StringLength(100)]
-[Unicode(false)]
-public string? Nome { get; set; }
-
-[Column("CPF")]
-[StringLength(11)]
-[Unicode(false)]
-public string? Cpf { get; set; }
-
-[Column("CRM_CRN")]
-[StringLength(20)]
-[Unicode(false)]
-public string? CrmCrn { get; set; }
-
-[StringLength(100)]
-[Unicode(false)]
-public string? Especialidade { get; set; }
-
-[StringLength(100)]
-[Unicode(false)]
-public string? Logradouro { get; set; }
-
-[StringLength(10)]
-[Unicode(false)]
-public string? Numero { get; set; }
-
-[StringLength(100)]
-[Unicode(false)]
-public string? Bairro { get; set; }
-
-[Column("CEP")]
-[StringLength(10)]
-[Unicode(false)]
-public string? Cep { get; set; }
-
-[StringLength(100)]
-[Unicode(false)]
-public string? Cidade { get; set; }
-
-[StringLength(2)]
-[Unicode(false)]
-public string? Estado { get; set; }
-
-[Column("DDD1")]
-[StringLength(2)]
-[Unicode(false)]
-public string? Ddd1 { get; set; }
-
-[Column("DDD2")]
-[StringLength(2)]
-[Unicode(false)]
-public string? Ddd2 { get; set; }
-
-[StringLength(25)]
-[Unicode(false)]
-public string? Telefone1 { get; set; }
-
-[StringLength(25)]
-[Unicode(false)]
-public string? Telefone2 { get; set; }
-
-[Column(TypeName = "decimal(10, 2)")]
-public decimal? Salario { get; set; }
-
-// 🔗 Navegação
-[ForeignKey("IdCidade")]
-[InverseProperty("TbProfissionals")]
-public virtual TbCidade? IdCidadeNavigation { get; set; }
-
-[ForeignKey("IdContrato")]
-[InverseProperty("TbProfissionals")]
-public virtual TbContrato? IdContratoNavigation { get; set; }
-
-[ForeignKey("IdTipoAcesso")]
-[InverseProperty("TbProfissionals")]
-public virtual TbTipoAcesso? IdTipoAcessoNavigation { get; set; }
-
-[InverseProperty("IdProfissionalNavigation")]
-public virtual ICollection<TbHoraPacienteProfissional>
-TbHoraPacienteProfissionals { get; set; } = new List<TbHoraPacienteProfissional>
-();
-
-[InverseProperty("IdProfissionalNavigation")]
-public virtual ICollection<TbMedicoPaciente>
-TbMedicoPacientes { get; set; } = new List<TbMedicoPaciente>
-();
-
-[InverseProperty("IdProfissionalNavigation")]
-public virtual ICollection<TbPerguntum>
-TbPergunta { get; set; } = new List<TbPerguntum>
-();
-
-// ✅ Correto: coleção de receitas médicas
-[InverseProperty("IdProfissionalNavigation")]
-public virtual ICollection<TbReceitaMedicaPadrao>
-TbReceitaMedicaPadraos { get; set; } = new List<TbReceitaMedicaPadrao>
-();
+@{
+    ViewData["Title"] = "Profissionais";
 }
-}
+
+<h2>Profissionais</h2>
+
+<div class="mb-3">
+    <a asp-action="Create" class="btn btn-primary">Novo Profissional</a>
+
+    @* Regras de exibição dos botões conforme o perfil *@
+    @if (User.IsInRole("GerenteMedico"))
+    {
+        <a asp-action="Medicos" class="btn btn-success">Ver Médicos</a>
+    }
+    else if (User.IsInRole("GerenteNutricionista"))
+    {
+        <a asp-action="Nutricionistas" class="btn btn-success">Ver Nutricionistas</a>
+    }
+    else if (User.IsInRole("GerenteGeral"))
+    {
+        <a asp-action="Medicos" class="btn btn-success">Ver Médicos</a>
+        <a asp-action="Nutricionistas" class="btn btn-success">Ver Nutricionistas</a>
+    }
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Tipo Profissional</th>
+            <th>Contrato</th>
+            <th>Tipo Acesso</th>
+            <th>Cidade ID</th>
+            <th>Usuário</th>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>CRM/CRN</th>
+            <th>Especialidade</th>
+            <th>Logradouro</th>
+            <th>Número</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @(item.IdTipoProfissional == 1 ? "Médico" :
+                      item.IdTipoProfissional == 2 ? "Nutricionista" : "Outro")
+                </td>
+                <td>@item.IdContrato</td>
+                <td>@item.IdTipoAcesso</td>
+                <td>@item.IdCidade</td>
+                <td>@item.IdUser</td>
+                <td>@item.Nome</td>
+                <td>@item.Cpf</td>
+                <td>@item.CrmCrn</td>
+                <td>@item.Especialidade</td>
+                <td>@item.Logradouro</td>
+                <td>@item.Numero</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.IdProfissional" class="btn btn-warning btn-sm">Editar</a>
+                    <a asp-action="Delete" asp-route-id="@item.IdProfissional" class="btn btn-danger btn-sm">Excluir</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
