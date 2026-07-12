@@ -100,7 +100,14 @@ var profissional = new TbProfissional
 Nome = Input.Nome,
 Cpf = Input.Cpf,
 IdUser = user.Id,
-IdTipoProfissional = Input.Role == "Medico" ? 1 : 2
+
+IdTipoProfissional = Input.Role == "Medico" ? 1 : 2,
+
+IdContrato = 1,
+IdCidade = 1,
+Numero = "0",
+Bairro = "Não informado",
+Cep = "00000000"
 };
 
 _context.TbProfissionals.Add(profissional);

@@ -1,40 +1,106 @@
 @model IEnumerable<Projeto1_IF.Models.TbProfissional>
 
 @{
-    ViewData["Title"] = "Lista de Nutricionistas";
+    ViewData["Title"] = "Nutricionistas";
 }
 
-<h2>Lista de Nutricionistas</h2>
+<h1>Nutricionistas</h1>
 
-@if (Model != null && Model.Any())
-{
-    <table class="table table-striped">
-        <thead>
+<table class="table table-striped table-bordered">
+
+    ```
+    <thead>
+
+        <tr>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>CRN</th>
+            <th>Especialidade</th>
+            <th>Salário</th>
+            <th>Ações</th>
+        </tr>
+
+    </thead>
+
+
+    <tbody>
+        ```
+
+        @foreach (var item in Model)
+        {
+
             <tr>
-                <th>Nome</th>
-                <th>CPF</th>
-                <th>Contrato</th>
-                <th>Cidade</th>
-                <th>Usuário (IdUser)</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var nutricionista in Model)
-            {
-                <tr>
-                    <td>@nutricionista.Nome</td>
-                    <td>@nutricionista.Cpf</td>
-                    <td>@nutricionista.IdContrato</td>
-                    <td>@nutricionista.IdCidade</td>
-                    <td>@nutricionista.IdUser</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-else
-{
-    <p>Nenhum nutricionista cadastrado.</p>
-}
 
-<a asp-controller="TbProfissionals" asp-action="Index" class="btn btn-secondary">Voltar</a>
+                ```
+                <td>
+                    @item.Nome
+                </td>
+
+
+                <td>
+                    @item.Cpf
+                </td>
+
+
+                <td>
+                    @item.CrmCrn
+                </td>
+
+
+                <td>
+                    @item.Especialidade
+                </td>
+
+
+                <td>
+                    @item.Salario
+                </td>
+
+
+
+                <td>
+
+
+                    <a asp-action="Edit"
+                       asp-route-id="@item.IdProfissional"
+                       class="btn btn-primary btn-sm">
+                        Editar
+                    </a>
+
+
+
+                    <a asp-action="Details"
+                       asp-route-id="@item.IdProfissional"
+                       class="btn btn-info btn-sm">
+                        Detalhes
+                    </a>
+
+
+
+
+                    @if (User.IsInRole("GerenteNutricionista") ||
+                         User.IsInRole("GerenteGeral"))
+                    {
+
+                        <a asp-action="Delete"
+                           asp-route-id="@item.IdProfissional"
+                           class="btn btn-danger btn-sm"
+                           onclick="return confirm('Deseja excluir este nutricionista?');">
+                            Excluir
+                        </a>
+
+                    }
+
+
+                </td>
+                ```
+
+            </tr>
+
+        }
+
+       
+    </tbody>
+    
+
+</table>

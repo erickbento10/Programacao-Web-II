@@ -4,8 +4,6 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Projeto1_IF.Models;
 using System.Security.Claims;
-using System.Threading.Tasks;
-using System.Linq;
 
 [Authorize(Roles = "Medico,Nutricionista")]
 public class TbPacientesController : Controller
@@ -17,15 +15,15 @@ public class TbPacientesController : Controller
         _context = context;
     }
 
-    // INDEX → lista apenas pacientes do profissional logado
+
+    // LISTAR PACIENTES DO PROFISSIONAL LOGADO
     public async Task<IActionResult> Index()
     {
-        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (userId == null) return Forbid();
+        var profissional = await BuscarProfissionalLogado();
 
-        var profissional = await _context.TbProfissionals
-            .FirstOrDefaultAsync(p => p.IdUser == userId);
-        if (profissional == null) return Forbid();
+        if (profissional == null)
+            return Forbid();
+
 
         var pacientes = await _context.TbMedicoPacientes
             .Include(mp => mp.IdPacienteNavigation)
@@ -33,29 +31,42 @@ public class TbPacientesController : Controller
             .Select(mp => mp.IdPacienteNavigation)
             .ToListAsync();
 
+
         return View(pacientes);
     }
 
-    // CREATE
-    public IActionResult Create() => View();
 
+
+    // CREATE GET
+    public IActionResult Create()
+    {
+        return View();
+    }
+
+
+
+    // CREATE POST
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(TbPaciente paciente)
     {
-        if (!ModelState.IsValid) return View(paciente);
+        if (!ModelState.IsValid)
+            return View(paciente);
+
 
         try
         {
             _context.TbPacientes.Add(paciente);
+
             await _context.SaveChangesAsync();
 
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (userId == null) return Forbid();
 
-            var profissional = await _context.TbProfissionals
-                .FirstOrDefaultAsync(p => p.IdUser == userId);
-            if (profissional == null) return Forbid();
+            var profissional = await BuscarProfissionalLogado();
+
+            if (profissional == null)
+                return Forbid();
+
+
 
             var vinculo = new TbMedicoPaciente
             {
@@ -63,121 +74,291 @@ public class TbPacientesController : Controller
                 IdProfissional = profissional.IdProfissional
             };
 
+
             _context.TbMedicoPacientes.Add(vinculo);
+
             await _context.SaveChangesAsync();
 
-            TempData["MensagemSucesso"] = "Paciente cadastrado com sucesso!";
+
+            TempData["MensagemSucesso"] =
+                "Paciente cadastrado com sucesso!";
+
+
             return RedirectToAction(nameof(Index));
         }
         catch (DbUpdateException ex)
         {
-            if (ex.InnerException is SqlException sqlEx &&
-                (sqlEx.Number == 2601 || sqlEx.Number == 2627))
+            if (ex.InnerException is SqlException sql &&
+               (sql.Number == 2601 || sql.Number == 2627))
             {
-                ModelState.AddModelError("Cpf", "Este CPF já está cadastrado.");
+                ModelState.AddModelError(
+                    "Cpf",
+                    "Este CPF já está cadastrado.");
             }
             else
             {
-                ModelState.AddModelError("", "Erro ao salvar o paciente.");
+                ModelState.AddModelError(
+                    "",
+                    "Erro ao salvar paciente.");
             }
         }
 
+
         return View(paciente);
     }
 
-    // EDIT
+
+
+
+    // EDIT GET
     public async Task<IActionResult> Edit(int? id)
     {
-        if (id == null) return NotFound();
+        if (id == null)
+            return NotFound();
 
-        var paciente = await _context.TbPacientes.FindAsync(id);
-        if (paciente == null) return NotFound();
 
-        if (!await UsuarioTemAcesso(id.Value)) return Forbid();
+        var paciente = await _context.TbPacientes
+            .FirstOrDefaultAsync(p => p.IdPaciente == id);
+
+
+        if (paciente == null)
+            return NotFound();
+
+
+        if (!await UsuarioTemAcesso(id.Value))
+            return Forbid();
+
 
         return View(paciente);
     }
 
+
+
+
+
+    // EDIT POST
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, TbPaciente paciente)
+    public async Task<IActionResult> Edit(int? id, TbPaciente paciente)
     {
-        if (id != paciente.IdPaciente) return NotFound();
-        if (!await UsuarioTemAcesso(id)) return Forbid();
-        if (!ModelState.IsValid) return View(paciente);
 
-        var original = await _context.TbPacientes.FindAsync(id);
-        if (original == null) return NotFound();
+        if (id == null)
+            return BadRequest();
 
-        // Atualiza apenas os campos permitidos
+
+        if (id.Value != paciente.IdPaciente)
+            return NotFound();
+
+
+
+        if (!await UsuarioTemAcesso(id.Value))
+            return Forbid();
+
+
+
+        // CPF não pode ser alterado
+        ModelState.Remove("Cpf");
+        ModelState.Remove("Rg");
+        ModelState.Remove("Sexo");
+
+
+
+        if (!ModelState.IsValid)
+        {
+            return View(paciente);
+        }
+
+
+
+        var original = await _context.TbPacientes
+            .FirstOrDefaultAsync(p => p.IdPaciente == id.Value);
+
+
+
+        if (original == null)
+            return NotFound();
+
+
+
+        // Atualiza somente campos permitidos
+
         original.Nome = paciente.Nome;
-        original.Cpf = paciente.Cpf;
-        original.DataNascimento = paciente.DataNascimento;
-        original.Endereco = paciente.Endereco;
 
-        await _context.SaveChangesAsync();
+        original.DataNascimento =
+            paciente.DataNascimento;
 
-        TempData["MensagemSucesso"] = "Paciente atualizado com sucesso!";
+        original.Endereco =
+            paciente.Endereco;
+
+
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            ModelState.AddModelError(
+                "",
+                "Erro ao atualizar paciente.");
+
+            return View(paciente);
+        }
+
+
+
+        TempData["MensagemSucesso"] =
+            "Paciente atualizado com sucesso!";
+
+
         return RedirectToAction(nameof(Index));
     }
+
+
+
+
+
+
 
     // DETAILS
     public async Task<IActionResult> Details(int? id)
     {
-        if (id == null) return NotFound();
+        if (id == null)
+            return NotFound();
+
 
         var paciente = await _context.TbPacientes
-            .FirstOrDefaultAsync(m => m.IdPaciente == id);
-        if (paciente == null) return NotFound();
+            .FirstOrDefaultAsync(p => p.IdPaciente == id);
 
-        if (!await UsuarioTemAcesso(id.Value)) return Forbid();
+
+
+        if (paciente == null)
+            return NotFound();
+
+
+
+        if (!await UsuarioTemAcesso(id.Value))
+            return Forbid();
+
+
 
         return View(paciente);
     }
 
-    // DELETE
+
+
+
+
+
+    // DELETE GET
     public async Task<IActionResult> Delete(int? id)
     {
-        if (id == null) return NotFound();
-        if (!await UsuarioTemAcesso(id.Value)) return Forbid();
+        if (id == null)
+            return NotFound();
+
+
+        if (!await UsuarioTemAcesso(id.Value))
+            return Forbid();
+
+
 
         var paciente = await _context.TbPacientes
-            .FirstOrDefaultAsync(m => m.IdPaciente == id);
-        if (paciente == null) return NotFound();
+            .FirstOrDefaultAsync(p => p.IdPaciente == id);
+
+
+
+        if (paciente == null)
+            return NotFound();
+
+
 
         return View(paciente);
     }
 
-    [HttpPost, ActionName("Delete")]
+
+
+
+
+
+
+    // DELETE POST
+    [HttpPost]
+    [ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        if (!await UsuarioTemAcesso(id)) return Forbid();
 
-        var paciente = await _context.TbPacientes.FindAsync(id);
+        if (!await UsuarioTemAcesso(id))
+            return Forbid();
+
+
+
+        var paciente = await _context.TbPacientes
+            .FindAsync(id);
+
+
+
         if (paciente != null)
         {
             _context.TbPacientes.Remove(paciente);
+
             await _context.SaveChangesAsync();
-            TempData["MensagemSucesso"] = "Paciente excluído com sucesso!";
+
+
+            TempData["MensagemSucesso"] =
+                "Paciente excluído com sucesso!";
         }
+
+
 
         return RedirectToAction(nameof(Index));
     }
 
-    // SEGURANÇA → garante que o profissional só acessa seus próprios pacientes
+
+
+
+
+
+
+    // VERIFICA ACESSO DO PROFISSIONAL AO PACIENTE
     private async Task<bool> UsuarioTemAcesso(int idPaciente)
     {
-        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (userId == null) return false;
+        var profissional = await BuscarProfissionalLogado();
 
-        var profissional = await _context.TbProfissionals
-            .FirstOrDefaultAsync(p => p.IdUser == userId);
-        if (profissional == null) return false;
+
+        if (profissional == null)
+            return false;
+
+
 
         return await _context.TbMedicoPacientes
             .AnyAsync(mp =>
                 mp.IdPaciente == idPaciente &&
-                mp.IdProfissional == profissional.IdProfissional);
+                mp.IdProfissional ==
+                profissional.IdProfissional);
     }
+
+
+
+
+
+
+
+    // BUSCAR PROFISSIONAL LOGADO
+    private async Task<TbProfissional?> BuscarProfissionalLogado()
+    {
+        var userId =
+            User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+
+        if (userId == null)
+            return null;
+
+
+
+        return await _context.TbProfissionals
+            .FirstOrDefaultAsync(
+                p => p.IdUser == userId);
+    }
+
 }

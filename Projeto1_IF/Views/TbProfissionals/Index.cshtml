@@ -6,27 +6,54 @@
 
 <h1>Profissionais</h1>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Novo Profissional</a>
 
-    @* Regras de exibição dos botões conforme o perfil *@
+<p>
+
+    @if (User.IsInRole("GerenteMedico") ||
+        User.IsInRole("GerenteNutricionista") ||
+        User.IsInRole("GerenteGeral"))
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            Novo Profissional
+        </a>
+    }
+
+
     @if (User.IsInRole("GerenteMedico"))
     {
-        <a asp-action="Medicos" class="btn btn-success">Ver Médicos</a>
+        <a asp-action="Medicos" class="btn btn-success">
+            Ver Médicos
+        </a>
     }
-    else if (User.IsInRole("GerenteNutricionista"))
+
+
+    @if (User.IsInRole("GerenteNutricionista"))
     {
-        <a asp-action="Nutricionistas" class="btn btn-info">Ver Nutricionistas</a>
+        <a asp-action="Nutricionistas" class="btn btn-info">
+            Ver Nutricionistas
+        </a>
     }
-    else if (User.IsInRole("GerenteGeral"))
+
+
+    @if (User.IsInRole("GerenteGeral"))
     {
-        <a asp-action="Medicos" class="btn btn-success">Ver Médicos</a>
-        <a asp-action="Nutricionistas" class="btn btn-info">Ver Nutricionistas</a>
+        <a asp-action="Medicos" class="btn btn-success">
+            Ver Médicos
+        </a>
+
+        <a asp-action="Nutricionistas" class="btn btn-info">
+            Ver Nutricionistas
+        </a>
     }
+
 </p>
 
+
+
 <table class="table table-striped table-bordered">
+
     <thead>
+
         <tr>
             <th>Tipo Profissional</th>
             <th>Contrato</th>
@@ -43,45 +70,154 @@
             <th>CEP</th>
             <th>Cidade</th>
             <th>Estado</th>
-            <th>DDD1</th>
-            <th>DDD2</th>
-            <th>Telefone 1</th>
-            <th>Telefone 2</th>
+            <th>Telefone</th>
             <th>Salário</th>
             <th>Ações</th>
         </tr>
+
     </thead>
 
+
     <tbody>
+
+
         @foreach (var item in Model)
         {
+
             <tr>
-                <td>@(item.IdTipoProfissional == 1 ? "Médico" : item.IdTipoProfissional == 2 ? "Nutricionista" : "Não definido")</td>
-                <td>@item.IdContrato</td>
-                <td>@item.IdTipoAcesso</td>
-                <td>@item.IdCidade</td>
-                <td>@item.IdUser</td>
-                <td>@item.Nome</td>
-                <td>@item.Cpf</td>
-                <td>@item.CrmCrn</td>
-                <td>@item.Especialidade</td>
-                <td>@item.Logradouro</td>
-                <td>@item.Numero</td>
-                <td>@item.Bairro</td>
-                <td>@item.Cep</td>
-                <td>@item.Cidade</td>
-                <td>@item.Estado</td>
-                <td>@item.Ddd1</td>
-                <td>@item.Ddd2</td>
-                <td>@item.Telefone1</td>
-                <td>@item.Telefone2</td>
-                <td>@item.Salario</td>
+
                 <td>
-                    <a asp-action="Edit" asp-route-id="@item.IdProfissional" class="btn btn-sm btn-warning">Editar</a>
-                    <a asp-action="Details" asp-route-id="@item.IdProfissional" class="btn btn-sm btn-info">Detalhes</a>
-                    <a asp-action="Delete" asp-route-id="@item.IdProfissional" class="btn btn-sm btn-danger">Excluir</a>
+                    @(item.IdTipoProfissional == 1
+                        ? "Médico"
+                        : item.IdTipoProfissional == 2
+                            ? "Nutricionista"
+                            : "Não definido")
                 </td>
+
+
+                <td>
+                    @item.IdContrato
+                </td>
+
+
+                <td>
+                    @item.IdTipoAcesso
+                </td>
+
+
+                <td>
+                    @item.IdCidade
+                </td>
+
+
+                <td>
+                    @item.IdUser
+                </td>
+
+
+                <td>
+                    @item.Nome
+                </td>
+
+
+                <td>
+                    @item.Cpf
+                </td>
+
+
+                <td>
+                    @item.CrmCrn
+                </td>
+
+
+                <td>
+                    @item.Especialidade
+                </td>
+
+
+                <td>
+                    @item.Logradouro
+                </td>
+
+
+                <td>
+                    @item.Numero
+                </td>
+
+
+                <td>
+                    @item.Bairro
+                </td>
+
+
+                <td>
+                    @item.Cep
+                </td>
+
+
+                <td>
+                    @item.Cidade
+                </td>
+
+
+                <td>
+                    @item.Estado
+                </td>
+
+
+                <td>
+                    @item.Telefone1
+                </td>
+
+
+                <td>
+                    @item.Salario
+                </td>
+
+
+
+                <td>
+
+
+                    <a asp-action="Edit"
+                       asp-route-id="@item.IdProfissional"
+                       class="btn btn-warning btn-sm">
+                        Editar
+                    </a>
+
+
+
+                    <a asp-action="Details"
+                       asp-route-id="@item.IdProfissional"
+                       class="btn btn-info btn-sm">
+                        Detalhes
+                    </a>
+
+
+
+
+                    @if (User.IsInRole("GerenteMedico") ||
+                        User.IsInRole("GerenteNutricionista") ||
+                        User.IsInRole("GerenteGeral"))
+                    {
+
+                        <a asp-action="Delete"
+                           asp-route-id="@item.IdProfissional"
+                           class="btn btn-danger btn-sm">
+                            Excluir
+                        </a>
+
+                    }
+
+
+                </td>
+
+
             </tr>
+
         }
+
+
     </tbody>
+
 </table>

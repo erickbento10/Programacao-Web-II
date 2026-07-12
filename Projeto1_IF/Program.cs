@@ -1,15 +1,10 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Projeto1_IF.Data;
 using Projeto1_IF.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Identity DB
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-// App DB
+// 🔥 Usa apenas o db_IFContext (Identity + domínio)
 builder.Services.AddDbContext<db_IFContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("db_IFContext")));
 
@@ -23,12 +18,13 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     options.Password.RequiredLength = 6;
 })
 .AddRoles<IdentityRole>()
-.AddEntityFrameworkStores<ApplicationDbContext>();
+.AddEntityFrameworkStores<db_IFContext>(); // 🔥 Identity e domínio no mesmo banco
 
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+// 🔥 Seed de usuários e roles continua funcionando
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -80,7 +76,6 @@ static async Task SeedUsersAsync(IServiceProvider serviceProvider)
     await CriarUsuario(userManager, "nutricionista1@if.com", "Senha123!", "Nutricionista");
     await CriarUsuario(userManager, "nutricionista2@if.com", "Senha123!", "Nutricionista");
 
-    // 🔥 CORRIGIDO (NOMES IGUAIS AO USO)
     await CriarUsuario(userManager, "gerentemedico@if.com", "Senha123!", "GerenteMedico");
     await CriarUsuario(userManager, "gerentenutricionista@if.com", "Senha123!", "GerenteNutricionista");
     await CriarUsuario(userManager, "gerentegeral@if.com", "Senha123!", "GerenteGeral");
@@ -115,7 +110,6 @@ static async Task CriarUsuario(
     }
     else
     {
-        // 🔥 GARANTE ROLE MESMO SE USUÁRIO JÁ EXISTIR
         if (!await userManager.IsInRoleAsync(usuario, role))
         {
             await userManager.AddToRoleAsync(usuario, role);
