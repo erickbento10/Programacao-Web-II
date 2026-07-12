@@ -252,7 +252,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasKey("IdAlimento");
 
-                    b.ToTable("tbAlimento", (string)null);
+                    b.ToTable("tbAlimento");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbAntropometrium", b =>
@@ -333,31 +333,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdPaciente" }, "IX_tbAntropometria_IdPaciente");
 
-                    b.ToTable("tbAntropometria", (string)null);
-                });
-
-            modelBuilder.Entity("Projeto1_IF.Models.TbCategoriaMedicamento", b =>
-                {
-                    b.Property<int>("IdCategoriaMedicamento")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdCategoriaMedicamento"));
-
-                    b.Property<string>("InformacaoComplementar")
-                        .HasMaxLength(5000)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(5000)");
-
-                    b.Property<string>("Nome")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(100)");
-
-                    b.HasKey("IdCategoriaMedicamento");
-
-                    b.ToTable("tbCategoriaMedicamento", (string)null);
+                    b.ToTable("tbAntropometria");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbCidade", b =>
@@ -381,7 +357,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdEstado" }, "IX_tbCidade_IdEstado");
 
-                    b.ToTable("tbCidade", (string)null);
+                    b.ToTable("tbCidade");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbContrato", b =>
@@ -405,7 +381,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdPlano" }, "IX_tbContrato_IdPlano");
 
-                    b.ToTable("tbContrato", (string)null);
+                    b.ToTable("tbContrato");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbEscalaBristol", b =>
@@ -427,7 +403,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasKey("IdEscalaBristol");
 
-                    b.ToTable("tbEscalaBristol", (string)null);
+                    b.ToTable("tbEscalaBristol");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbEscalaBristolPacienteConsultum", b =>
@@ -457,7 +433,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdPaciente" }, "IX_tbEscalaBristol_Paciente_Consulta_IdPaciente");
 
-                    b.ToTable("tbEscalaBristol_Paciente_Consulta", (string)null);
+                    b.ToTable("tbEscalaBristol_Paciente_Consulta");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbEstado", b =>
@@ -486,7 +462,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdPais" }, "IX_tbEstado_IdPais");
 
-                    b.ToTable("tbEstado", (string)null);
+                    b.ToTable("tbEstado");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbExame", b =>
@@ -513,7 +489,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasKey("IdExame");
 
-                    b.ToTable("tbExame", (string)null);
+                    b.ToTable("tbExame");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbExameFisico", b =>
@@ -681,7 +657,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdHoraPacienteProfissional" }, "IX_tbExameFisico_IdHoraPaciente_Profissional");
 
-                    b.ToTable("tbExameFisico", (string)null);
+                    b.ToTable("tbExameFisico");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbExameXPaciente", b =>
@@ -713,7 +689,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdPaciente" }, "IX_tbExame_X_Pacientes_IdPaciente");
 
-                    b.ToTable("tbExame_X_Pacientes", (string)null);
+                    b.ToTable("tbExame_X_Pacientes");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbGrupoPatologico", b =>
@@ -732,7 +708,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasKey("IdGrupoPatologico");
 
-                    b.ToTable("tbGrupoPatologico", (string)null);
+                    b.ToTable("tbGrupoPatologico");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbGrupoPatologicoXPatologium", b =>
@@ -756,29 +732,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdPatologia" }, "IX_tbGrupoPatologico_X_Patologia_IdPatologia");
 
-                    b.ToTable("tbGrupoPatologico_X_Patologia", (string)null);
-                });
-
-            modelBuilder.Entity("Projeto1_IF.Models.TbGruposReceitasDespesa", b =>
-                {
-                    b.Property<int>("IdReceitaDespesa")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdReceitaDespesa"));
-
-                    b.Property<string>("Nome")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(100)");
-
-                    b.Property<int>("Tipo")
-                        .HasColumnType("int");
-
-                    b.HasKey("IdReceitaDespesa");
-
-                    b.ToTable("tbGruposReceitasDespesas", (string)null);
+                    b.ToTable("tbGrupoPatologico_X_Patologia");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbHistoriaPatologica", b =>
@@ -850,7 +804,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdPatologia" }, "IX_tbHistoriaPatologica_IdPatologia");
 
-                    b.ToTable("tbHistoriaPatologica", (string)null);
+                    b.ToTable("tbHistoriaPatologica");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbHistoricoAlimentarNutricional", b =>
@@ -937,7 +891,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdPaciente" }, "IX_tbHistoricoAlimentarNutricional_IdPaciente");
 
-                    b.ToTable("tbHistoricoAlimentarNutricional", (string)null);
+                    b.ToTable("tbHistoricoAlimentarNutricional");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbHistoricoDoencaAtual", b =>
@@ -1004,7 +958,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdPatologia" }, "IX_tbHistoricoDoencaAtual_IdPatologia");
 
-                    b.ToTable("tbHistoricoDoencaAtual", (string)null);
+                    b.ToTable("tbHistoricoDoencaAtual");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbHistoricoSocialAlimentar", b =>
@@ -1118,7 +1072,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdPaciente" }, "IX_tbHistoricoSocialAlimentar_IdPaciente");
 
-                    b.ToTable("tbHistoricoSocialAlimentar", (string)null);
+                    b.ToTable("tbHistoricoSocialAlimentar");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbHoraPacienteProfissional", b =>
@@ -1172,59 +1126,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdProfissional" }, "IX_tbHoraPaciente_Profissional_IdProfissional");
 
-                    b.ToTable("tbHoraPaciente_Profissional", (string)null);
-                });
-
-            modelBuilder.Entity("Projeto1_IF.Models.TbLancarReceitasDespesa", b =>
-                {
-                    b.Property<int>("IdLancamento")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdLancamento"));
-
-                    b.Property<DateTime>("Data")
-                        .HasColumnType("datetime");
-
-                    b.Property<int>("IdReceitaDespesa")
-                        .HasColumnType("int");
-
-                    b.HasKey("IdLancamento");
-
-                    b.HasIndex(new[] { "IdReceitaDespesa" }, "IX_tbLancarReceitasDespesas_IdReceitaDespesa");
-
-                    b.ToTable("tbLancarReceitasDespesas", (string)null);
-                });
-
-            modelBuilder.Entity("Projeto1_IF.Models.TbMedicamento", b =>
-                {
-                    b.Property<int>("IdMedicamento")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdMedicamento"));
-
-                    b.Property<string>("Bula")
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(max)");
-
-                    b.Property<byte[]>("BulaArquivo")
-                        .HasColumnType("varbinary(max)");
-
-                    b.Property<int>("IdCategoriaMedicamento")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Nome")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(100)");
-
-                    b.HasKey("IdMedicamento");
-
-                    b.HasIndex(new[] { "IdCategoriaMedicamento" }, "IX_tbMedicamento_IdCategoriaMedicamento");
-
-                    b.ToTable("tbMedicamento", (string)null);
+                    b.ToTable("tbHoraPaciente_Profissional");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbMedicoPaciente", b =>
@@ -1253,7 +1155,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdProfissional" }, "IX_tbMedico_Paciente_IdProfissional");
 
-                    b.ToTable("tbMedico_Paciente", (string)null);
+                    b.ToTable("tbMedico_Paciente");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbPaciente", b =>
@@ -1347,7 +1249,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdCidade" }, "IX_tbPaciente_IdCidade");
 
-                    b.ToTable("tbPaciente", (string)null);
+                    b.ToTable("tbPaciente");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbPai", b =>
@@ -1370,7 +1272,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasKey("IdPais");
 
-                    b.ToTable("tbPais", (string)null);
+                    b.ToTable("tbPais");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbPatologium", b =>
@@ -1394,7 +1296,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasKey("IdPatologia");
 
-                    b.ToTable("tbPatologia", (string)null);
+                    b.ToTable("tbPatologia");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbPerguntum", b =>
@@ -1421,7 +1323,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdProfissional" }, "IX_tbPergunta_IdProfissional");
 
-                    b.ToTable("tbPergunta", (string)null);
+                    b.ToTable("tbPergunta");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbPlano", b =>
@@ -1446,7 +1348,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasKey("IdPlano");
 
-                    b.ToTable("tbPlano", (string)null);
+                    b.ToTable("tbPlano");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbProfissional", b =>
@@ -1563,7 +1465,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdTipoAcesso" }, "IX_tbProfissional_IdTipoAcesso");
 
-                    b.ToTable("tbProfissional", (string)null);
+                    b.ToTable("tbProfissional");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbRastreamentoMetabolico", b =>
@@ -1595,7 +1497,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdRastreamentoResposta" }, "IX_tbRastreamentoMetabolico_IdRastreamentoResposta");
 
-                    b.ToTable("tbRastreamentoMetabolico", (string)null);
+                    b.ToTable("tbRastreamentoMetabolico");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbRastreamentoRespostum", b =>
@@ -1625,7 +1527,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdPergunta" }, "IX_tbRastreamentoResposta_IdPergunta");
 
-                    b.ToTable("tbRastreamentoResposta", (string)null);
+                    b.ToTable("tbRastreamentoResposta");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbReceitaAlimentarPadrao", b =>
@@ -1654,7 +1556,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdProfissional" }, "IX_tbReceitaAlimentarPadrao_IdProfissional");
 
-                    b.ToTable("tbReceitaAlimentarPadrao", (string)null);
+                    b.ToTable("tbReceitaAlimentarPadrao");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbReceitaAlimentarPadraoXAlimento", b =>
@@ -1691,7 +1593,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdReceitaAlimentarPadrao" }, "IX_tbReceitaAlimentarPadrao_X_Alimento_IdReceitaAlimentarPadrao");
 
-                    b.ToTable("tbReceitaAlimentarPadrao_X_Alimento", (string)null);
+                    b.ToTable("tbReceitaAlimentarPadrao_X_Alimento");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbReceitaMedicaPadrao", b =>
@@ -1720,70 +1622,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasIndex(new[] { "IdProfissional" }, "IX_tbReceitaMedicaPadrao_IdProfissional");
 
-                    b.ToTable("tbReceitaMedicaPadrao", (string)null);
-                });
-
-            modelBuilder.Entity("Projeto1_IF.Models.TbSubstancium", b =>
-                {
-                    b.Property<int>("IdSubstancia")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdSubstancia"));
-
-                    b.Property<string>("InformacaoComplementar")
-                        .HasMaxLength(5000)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(5000)");
-
-                    b.Property<string>("Nome")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(100)");
-
-                    b.HasKey("IdSubstancia");
-
-                    b.ToTable("tbSubstancia", (string)null);
-                });
-
-            modelBuilder.Entity("Projeto1_IF.Models.TbSuplemento", b =>
-                {
-                    b.Property<int>("IdSuplemento")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdSuplemento"));
-
-                    b.Property<double>("Carboidrato")
-                        .HasColumnType("float");
-
-                    b.Property<double>("DoseMaxima")
-                        .HasColumnType("float");
-
-                    b.Property<double>("DoseMinima")
-                        .HasColumnType("float");
-
-                    b.Property<int>("IdTipoQuantidade")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Nome")
-                        .HasMaxLength(100)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(100)");
-
-                    b.Property<int>("Tipo")
-                        .HasColumnType("int");
-
-                    b.Property<double>("VitaminaA")
-                        .HasColumnType("float");
-
-                    b.Property<double>("VitaminaB")
-                        .HasColumnType("float");
-
-                    b.HasKey("IdSuplemento");
-
-                    b.ToTable("tbSuplemento", (string)null);
+                    b.ToTable("tbReceitaMedicaPadrao");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbTipoAcesso", b =>
@@ -1805,25 +1644,7 @@ namespace Projeto1_IF.Migrations
 
                     b.HasKey("IdTipoAcesso");
 
-                    b.ToTable("tbTipoAcesso", (string)null);
-                });
-
-            modelBuilder.Entity("Projeto1_IF.Models.TbTipoProfissional", b =>
-                {
-                    b.Property<int>("IdTipoProfissional")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdTipoProfissional"));
-
-                    b.Property<string>("Nome")
-                        .HasMaxLength(100)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(100)");
-
-                    b.HasKey("IdTipoProfissional");
-
-                    b.ToTable("tbTipoProfissional", (string)null);
+                    b.ToTable("tbTipoAcesso");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -2076,28 +1897,6 @@ namespace Projeto1_IF.Migrations
                     b.Navigation("IdProfissionalNavigation");
                 });
 
-            modelBuilder.Entity("Projeto1_IF.Models.TbLancarReceitasDespesa", b =>
-                {
-                    b.HasOne("Projeto1_IF.Models.TbGruposReceitasDespesa", "IdReceitaDespesaNavigation")
-                        .WithMany("TbLancarReceitasDespesas")
-                        .HasForeignKey("IdReceitaDespesa")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("IdReceitaDespesaNavigation");
-                });
-
-            modelBuilder.Entity("Projeto1_IF.Models.TbMedicamento", b =>
-                {
-                    b.HasOne("Projeto1_IF.Models.TbCategoriaMedicamento", "IdCategoriaMedicamentoNavigation")
-                        .WithMany("TbMedicamentos")
-                        .HasForeignKey("IdCategoriaMedicamento")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("IdCategoriaMedicamentoNavigation");
-                });
-
             modelBuilder.Entity("Projeto1_IF.Models.TbMedicoPaciente", b =>
                 {
                     b.HasOne("Projeto1_IF.Models.TbPaciente", "IdPacienteNavigation")
@@ -2232,11 +2031,6 @@ namespace Projeto1_IF.Migrations
                     b.Navigation("TbReceitaAlimentarPadraoXAlimentos");
                 });
 
-            modelBuilder.Entity("Projeto1_IF.Models.TbCategoriaMedicamento", b =>
-                {
-                    b.Navigation("TbMedicamentos");
-                });
-
             modelBuilder.Entity("Projeto1_IF.Models.TbCidade", b =>
                 {
                     b.Navigation("TbPacientes");
@@ -2267,11 +2061,6 @@ namespace Projeto1_IF.Migrations
             modelBuilder.Entity("Projeto1_IF.Models.TbGrupoPatologico", b =>
                 {
                     b.Navigation("TbGrupoPatologicoXPatologia");
-                });
-
-            modelBuilder.Entity("Projeto1_IF.Models.TbGruposReceitasDespesa", b =>
-                {
-                    b.Navigation("TbLancarReceitasDespesas");
                 });
 
             modelBuilder.Entity("Projeto1_IF.Models.TbHoraPacienteProfissional", b =>
